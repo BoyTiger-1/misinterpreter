@@ -23,15 +23,22 @@ ConstructEd asks for tools built around understanding instead of scores. A wrong
 
 ## What it does
 
-Misinterpreter has five parts:
+Misinterpreter is a diagnostic tool for intro Python classes, built around one loop: students answer, the engine finds the wrong rules behind their answers, and the teacher sees what to reteach.
 
-1. Diagnose. A student answers up to 15 short "what does this print?" questions. After each answer, the engine updates a probability for each of 20 documented misconceptions and picks the next question that best splits the remaining suspects. At the end the student gets a report: which wrong rules explain their answers, how sure the engine is, the questions that count as evidence, and where those rules sit on a prerequisite map of the course.
-2. Replay. Real Python and "Python as you imagine it" run the same program side by side: same code, live variables, list memory with aliasing shown, printed output. One button jumps to the first step where the two machines disagree. That step is where a teacher's explanation should start.
-3. Question auditor. A teacher pastes any program and sees every distinct wrong answer it can produce and which belief produces each one, plus which beliefs the question can't detect at all. Paste a student's answer and it names the belief behind it.
-4. Evaluation page with the simulated-student results.
-5. Catalogue of the 20 beliefs with sources.
+1. The teacher creates a class and copies a join link. The class setup lives inside the link, so there's nothing to host and no accounts for anyone.
+2. Students open the link, type a name and answer up to 15 short "what does this print?" questions. After each answer the engine updates a probability for each of 20 documented misconceptions and picks the next question that best splits the remaining suspects.
+3. Each student gets a report: which wrong rules explain their answers, how sure the engine is, the questions that count as evidence, what they wrote next to what Python prints, and where those rules sit on a prerequisite map of the course. They send it back as a short result code or a small file.
+4. The teacher pastes the codes in. The class dashboard shows what to reteach first and who holds each belief, a students-by-beliefs heatmap, a class concept map, a printable report per student and a CSV export.
 
-It runs entirely in the browser. There's no login and no server, and no student data goes anywhere, so it works on a locked-down school Chromebook.
+Around that loop:
+
+- Replay. Real Python and "Python as you imagine it" run the same program side by side, with live variables, list memory with aliasing shown, and printed output. One button jumps to the first step where the two machines disagree. That's where a teacher's explanation should start.
+- Question studio. A teacher writes a question and the studio runs it on every broken interpreter as they type. It won't save a question that doesn't parse, doesn't finish or can't catch any belief. It warns when two beliefs give the same wrong answer and names the belief behind any student answer you paste. Saved questions can go into any class.
+- Practice mode with saved sessions, for students working on their own.
+- A sample class of 24 simulated students, so a teacher can see a full dashboard in one click.
+- An evaluation page, the catalogue of 20 beliefs with sources, and a data page for backup, restore and delete.
+
+It all runs in the browser. There's no login and no server, and student answers stay on the device until the student sends them, so it works on a locked-down school Chromebook.
 
 ## How we built it
 
@@ -39,24 +46,30 @@ The core is a Python interpreter written in TypeScript (tokenizer, recursive-des
 
 Diagnosis is exact Bayesian inference over 211 hypotheses: no belief, any single belief, or any pair of beliefs. A student is modelled as applying each belief they hold 85% of the time, so on a given question they behave like some subset of their beliefs. Answers are compared line by line with an LCS edit distance, so a typo in one line doesn't wipe out the evidence from the rest. The next question is the one with the highest expected information gain, computed from every machine's actual output on every question.
 
-Stack: React, TypeScript, Vite, Vitest. Charts are hand-written SVG. Fonts are Instrument Serif and IBM Plex. No AI model runs inside the app.
+A session is stored as its list of answers. The result code a student sends is that list compressed (deflate plus base64url), and the teacher's dashboard replays it through the same engine, so both sides always see the same diagnosis without a server in between. Classes, saved questions and sessions live in localStorage, with a backup file for moving between machines.
+
+We tested the full product with a headless browser script that plays both roles: it creates a class, joins it as a student on a phone-sized screen, sends the code back, checks the roster, saves a studio question and downloads a backup, and it fails on any console error. 81 unit tests cover the interpreter against CPython, detectability of every belief, the diagnosis of sample students and the result-code round trip.
+
+Stack: React, TypeScript, Vite, Vitest, Playwright for the end-to-end test. Charts are hand-written SVG. Fonts are Instrument Serif and IBM Plex. No AI model runs inside the app.
 
 ## Challenges we ran into
 
-- **Making wrong rules precise.** "Students think variables are linked" is easy to say and surprisingly hard to turn into an interpreter. What happens with `x = x + 1` under that belief? (We evaluate it eagerly, because a formula that refers to itself has no meaning.) What happens inside a function? Each belief needed rules for edge cases the papers don't cover.
-- **Telling beliefs apart.** Our first question bank couldn't detect two of the beliefs at all, and others always showed up together. Building the auditor to look at our own questions is how we found that out. We then wrote composite questions where different beliefs produce different wrong outputs.
-- **Slips vs. beliefs.** A student who misreads one number shouldn't be labelled with a misconception. Line-level likelihoods, plus the rule that answers no machine explains carry no evidence, keep false alarms at zero for students who answer correctly.
+- Making wrong rules precise: "Students think variables are linked" is easy to say and surprisingly hard to turn into an interpreter. What happens with `x = x + 1` under that belief? (We evaluate it eagerly, because a formula that refers to itself has no meaning.) What happens inside a function? Each belief needed rules for edge cases the papers don't cover.
+- Telling beliefs apart: our first question bank couldn't detect two of the beliefs at all, and others always showed up together. Building the auditor (now the question studio) to look at our own questions is how we found that out. We then wrote composite questions where different beliefs produce different wrong outputs.
+- Sharing results with no backend: we wanted zero accounts and zero hosting, so a join link has to carry the class and a result has to fit in something a student can paste into a chat box. Storing answers instead of conclusions kept the codes short, and it means a teacher's copy can never disagree with the student's.
+- Slips vs. beliefs: a student who misreads one number shouldn't be labelled with a misconception. Line-level likelihoods, plus the rule that answers no machine explains carry no evidence, keep false alarms at zero for students who answer correctly.
 
 ## Accomplishments that we're proud of
 
 - Over 400 simulated students, after 15 questions, every belief the engine flagged was one the student actually held (100% precision). It found 67% of held beliefs, against 43% when the same bank is asked in random order. The simulator is deliberately harsher than the model's own assumptions, and 10% of its students hold three beliefs, which the model can't represent.
 - The replay. Watching the two machines step through `b = a; b.append(3)` and split on that exact line explains aliasing better than anything I could write.
+- The class dashboard. A teacher can go from "create class" to a reteach list for 24 students without anyone making an account.
 - The interpreter matches CPython exactly on every question we ask students, and the tests prove it on every run.
 
 ## What we learned
 
 - A misconception you can execute is far more useful than one written as a sentence. Once a belief runs as code, diagnosis, explanation, and question design all come from the same object.
-- Question design matters as much as inference. A smarter model can't recover a belief the questions never reach, and the auditor made that measurable.
+- Question design matters as much as inference. A smarter model can't recover a belief the questions never reach, and the question studio made that measurable.
 - Adaptive testing paid off even with a small bank: choosing by information gain gave about 1.5x the recall of random order for the same number of questions.
 
 ## What's next for Misinterpreter
@@ -65,11 +78,11 @@ Stack: React, TypeScript, Vite, Vitest. Charts are hand-written SVG. Fonts are I
 - Mining answers that no rule explains to discover misconceptions we haven't encoded.
 - Automatic question generation: search over program templates for questions that split specific pairs of beliefs.
 - Variable-value questions ("what is `x` after line 4?") using the same machines, and more of the language (dicts, classes, recursion).
-- A teacher class view: run the diagnosis for a whole class and show which beliefs are common, to decide what to reteach on Monday.
+- Tracking a class over time: run the diagnosis again after reteaching and show which beliefs went away.
 
 ## Built with
 
-typescript, react, vite, vitest, svg, python (CPython as the test oracle), bayesian-inference, information-theory
+typescript, react, vite, vitest, playwright, svg, localstorage, compression-streams, python (CPython as the test oracle), bayesian-inference, information-theory
 
 ## AI use disclosure
 

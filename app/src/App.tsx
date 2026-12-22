@@ -1,68 +1,98 @@
 import { useEffect, useState } from 'react'
-import { Diagnose, type Session, newSession } from './ui/Diagnose'
 import { Replay } from './ui/Replay'
-import { Audit } from './ui/Audit'
 import { Evidence } from './ui/Evidence'
 import { Catalogue } from './ui/Catalogue'
+import { Home } from './ui/Home'
+import { Practice, MySessions, SessionPage } from './ui/Practice'
+import { Join } from './ui/Join'
+import { Classes, ClassDashboard, StudentPage, RunOnDevice } from './ui/Teach'
+import { Studio } from './ui/Studio'
+import { DataPage } from './ui/DataPage'
 import type { MisId } from './engine/misconceptions'
 
-export type Route = 'diagnose' | 'replay' | 'audit' | 'evidence' | 'catalogue'
 export interface ReplayTarget { code: string; machine: MisId[]; title?: string; answer?: string }
 
-const TABS: { id: Route; label: string; hint: string }[] = [
-  { id: 'diagnose', label: 'Diagnose', hint: 'for students' },
-  { id: 'replay', label: 'Replay', hint: 'two machines' },
-  { id: 'audit', label: 'Question auditor', hint: 'for teachers' },
-  { id: 'evidence', label: 'Does it work?', hint: 'evaluation' },
-  { id: 'catalogue', label: 'The 20 beliefs', hint: 'catalogue' },
+const NAV: { path: string; label: string; hint: string; match: string[] }[] = [
+  { path: '/practice', label: 'Practice', hint: 'students', match: ['practice', 'me', 'join'] },
+  { path: '/teach', label: 'Classes', hint: 'teachers', match: ['teach', 'class'] },
+  { path: '/studio', label: 'Question studio', hint: 'write & audit', match: ['studio', 'audit'] },
+  { path: '/replay', label: 'Replay', hint: 'two machines', match: ['replay'] },
+  { path: '/method', label: 'Does it work?', hint: 'evaluation', match: ['method'] },
+  { path: '/beliefs', label: 'The 20 beliefs', hint: 'catalogue', match: ['beliefs'] },
 ]
 
-function readRoute(): Route {
-  const h = window.location.hash.replace(/^#\/?/, '') as Route
-  return TABS.some((t) => t.id === h) ? h : 'diagnose'
+function parse(): string[] {
+  return window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
 }
+export function go(path: string) { window.location.hash = path }
 
 export default function App() {
-  const [route, setRoute] = useState<Route>(readRoute)
-  const [session, setSession] = useState<Session>(newSession)
+  const [seg, setSeg] = useState<string[]>(parse)
   const [target, setTarget] = useState<ReplayTarget | null>(null)
-
   useEffect(() => {
-    const on = () => setRoute(readRoute())
+    const on = () => setSeg(parse())
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  useEffect(() => { window.scrollTo(0, 0) }, [route])
+  const key = seg.join('/')
+  useEffect(() => { window.scrollTo(0, 0) }, [key])
 
-  const openReplay = (t: ReplayTarget) => { setTarget(t); window.location.hash = '/replay' }
+  const openReplay = (t: ReplayTarget) => { setTarget(t); go('/replay') }
+  const [a, b, c, d] = seg
+  let page
+  switch (a) {
+    case undefined: page = <Home />; break
+    case 'practice': page = <Practice />; break
+    case 'me': page = b ? <SessionPage id={b} openReplay={openReplay} /> : <MySessions />; break
+    case 'join': page = <Join code={b ?? ''} openReplay={openReplay} />; break
+    case 'teach': page = <Classes />; break
+    case 'class':
+      page = c === 's' && d ? <StudentPage classId={b} studentId={d} openReplay={openReplay} />
+        : c === 'run' ? <RunOnDevice classId={b} />
+        : <ClassDashboard classId={b} openReplay={openReplay} />
+      break
+    case 'studio': page = <Studio editId={b} openReplay={openReplay} />; break
+    case 'audit': page = <Studio openReplay={openReplay} />; break
+    case 'replay': page = <Replay target={target} setTarget={setTarget} />; break
+    case 'method': page = <Evidence />; break
+    case 'beliefs': page = <Catalogue openReplay={openReplay} />; break
+    case 'data': page = <DataPage />; break
+    default: page = <NotFound />
+  }
 
   return (
     <div className="shell">
-      <header className="masthead">
-        <a className="wordmark" href="#/diagnose">
-          <span className="wm-mis">Mis</span><span className="wm-int">interpreter</span>
-        </a>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
+      <header className="masthead no-print">
+        <a className="wordmark" href="#/"><span className="wm-mis">Mis</span><span className="wm-int">interpreter</span></a>
         <p className="masthead-sub">Finds the Python a student is running in their head.</p>
         <nav className="tabs" aria-label="Sections">
-          {TABS.map((t) => (
-            <a key={t.id} href={`#/${t.id}`} className={`tab ${route === t.id ? 'is-on' : ''}`} aria-current={route === t.id ? 'page' : undefined}>
-              <span className="tab-label">{t.label}</span>
-              <span className="tab-hint">{t.hint}</span>
-            </a>
-          ))}
+          {NAV.map((t) => {
+            const on = t.match.includes(a ?? '')
+            return (
+              <a key={t.path} href={`#${t.path}`} className={`tab ${on ? 'is-on' : ''}`} aria-current={on ? 'page' : undefined}>
+                <span className="tab-label">{t.label}</span>
+                <span className="tab-hint">{t.hint}</span>
+              </a>
+            )
+          })}
         </nav>
       </header>
-      <main className="page" key={route}>
-        {route === 'diagnose' && <Diagnose session={session} setSession={setSession} openReplay={openReplay} />}
-        {route === 'replay' && <Replay target={target} setTarget={setTarget} />}
-        {route === 'audit' && <Audit openReplay={openReplay} />}
-        {route === 'evidence' && <Evidence />}
-        {route === 'catalogue' && <Catalogue openReplay={openReplay} />}
-      </main>
-      <footer className="colophon">
-        <span>Runs entirely in your browser. No accounts, no servers, nothing a student types leaves the page.</span>
-        <span>Built for ConstructEd 2026</span>
+      <main id="main" tabIndex={-1} className="page" key={key}>{page}</main>
+      <footer className="colophon no-print">
+        <span>Runs entirely in your browser. Classes, questions and results are stored on this device; nothing is sent to a server.</span>
+        <span><a href="#/me">My sessions</a> · <a href="#/data">Your data</a> · <a href="#/method">Method</a></span>
       </footer>
+    </div>
+  )
+}
+
+function NotFound() {
+  return (
+    <div className="empty">
+      <h1 className="display">Nothing here.</h1>
+      <p className="lede">That link doesn't match a page. If a teacher sent it, ask them to copy the join link again.</p>
+      <a className="btn btn-ink" href="#/">Go to the start</a>
     </div>
   )
 }

@@ -11,9 +11,9 @@ const POS: Record<Concept, [number, number]> = {
 const W = 120, H = 40
 
 // Prerequisite map of the six concept areas, shaded by the strongest belief found in each.
-export function ConceptMap({ marg }: { marg: Record<MisId, number> }) {
+export function ConceptMap({ marg, hi = 0.5, lo = 0.25, caption }: { marg: Record<MisId, number>; hi?: number; lo?: number; caption?: string }) {
   const sev = (c: Concept) => Math.max(...MISCONCEPTIONS.filter((m) => m.concept === c).map((m) => marg[m.id]))
-  const flagged = (c: Concept) => sev(c) >= 0.5
+  const flagged = (c: Concept) => sev(c) >= hi
   // root cause: a flagged concept whose prerequisite is also flagged
   const roots = (Object.keys(POS) as Concept[]).filter((c) => flagged(c) && !CONCEPT_EDGES.some(([a, b]) => b === c && flagged(a)) && CONCEPT_EDGES.some(([a, b]) => a === c && flagged(b)))
   return (
@@ -31,10 +31,10 @@ export function ConceptMap({ marg }: { marg: Record<MisId, number> }) {
         {(Object.keys(POS) as Concept[]).map((c) => {
           const [x, y] = POS[c]
           const s = sev(c)
-          const on = s >= 0.5
+          const on = s >= hi
           return (
             <g key={c} transform={`translate(${x - W / 2},${y - H / 2})`}>
-              <rect width={W} height={H} rx={4} fill={on ? 'var(--head)' : s >= 0.25 ? 'var(--head-soft)' : 'var(--paper)'} stroke={on ? 'var(--head)' : 'var(--ink-3)'} strokeWidth={1} />
+              <rect width={W} height={H} rx={4} fill={on ? 'var(--head)' : s >= lo ? 'var(--head-soft)' : 'var(--paper)'} stroke={on ? 'var(--head)' : 'var(--ink-3)'} strokeWidth={1} />
               {c.includes(' & ') ? (
                 <>
                   <text x={W / 2} y={17} textAnchor="middle" className={`cm-label ${on ? 'on' : ''}`}>{c.split(' & ')[0]} &amp;</text>
@@ -46,7 +46,7 @@ export function ConceptMap({ marg }: { marg: Record<MisId, number> }) {
           )
         })}
       </svg>
-      <figcaption>Arrows point from a concept to the ones built on it. Filled boxes hold a belief the engine is at least 50% sure of.</figcaption>
+      <figcaption>{caption ?? 'Arrows point from a concept to the ones built on it. Filled boxes hold a belief the engine is at least 50% sure of.'}</figcaption>
     </figure>
   )
 }
