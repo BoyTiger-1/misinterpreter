@@ -3,8 +3,8 @@ import { MISCONCEPTIONS } from '../engine/misconceptions'
 import type { Analysed } from './Teach'
 import { go } from '../App'
 
-// sequential single-hue ramp: paper -> vermilion
-const LO = [245, 240, 230], HI = [196, 62, 22]
+// sequential single-hue ramp: light grey -> vermilion
+const LO = [242, 243, 244], HI = [196, 62, 22]
 function ramp(p: number) {
   const t = Math.pow(Math.max(0, Math.min(1, p)), 0.8)
   const c = LO.map((l, i) => Math.round(l + (HI[i] - l) * t))

@@ -64,7 +64,7 @@ export default function App() {
     <div className="shell">
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
       <header className="masthead no-print">
-        <a className="wordmark" href="#/"><span className="wm-mis">Mis</span><span className="wm-int">interpreter</span></a>
+        <a className="wordmark" href="#/" aria-label="Misinterpreter, home"><span className="wm-mark" aria-hidden="true"><i /><i /></span>Misinterpreter</a>
         <p className="masthead-sub">Finds the Python a student is running in their head.</p>
         <nav className="tabs" aria-label="Sections">
           {NAV.map((t) => {

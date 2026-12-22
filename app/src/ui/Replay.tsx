@@ -7,7 +7,7 @@ import type { ReplayTarget } from '../App'
 
 const DEFAULT: ReplayTarget = { code: ITEMS.find((i) => i.id === 'r1')!.code, machine: ['ALIAS_COPIES'], title: 'Two names, one list' }
 
-function letterMap(trace: Snapshot[]) {
+export function letterMap(trace: Snapshot[]) {
   const m = new Map<number, string>()
   for (const s of trace) {
     const visit = (v: SnapVal) => { if (v.t === 'ref' && !m.has(v.id)) m.set(v.id, String.fromCharCode(65 + (m.size % 26))) }
@@ -16,7 +16,7 @@ function letterMap(trace: Snapshot[]) {
   }
   return m
 }
-function canon(s: Snapshot | undefined, letters: Map<number, string>): string {
+export function canon(s: Snapshot | undefined, letters: Map<number, string>): string {
   if (!s) return 'END'
   const val = (v: SnapVal): string => {
     if (v.t === 'prim') return v.text
