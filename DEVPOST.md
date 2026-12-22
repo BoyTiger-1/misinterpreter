@@ -7,15 +7,15 @@
 **Suggested tracks:** App/Software Development. Thematic: Understand and Diagnose (primary), Explain and Explore (the replay).
 
 **Links:**
-- Prototype: (GitHub Pages URL, added by main session)
-- GitHub: (repo URL, added by main session)
+- Prototype: https://boytiger-1.github.io/misinterpreter/
+- GitHub: https://github.com/BoyTiger-1/misinterpreter
 - Demo video: optional, not included
 
 ---
 
 ## Inspiration
 
-Picture a student who believes `b = a` gives `b` its own copy of a list. They get "predict the output" questions wrong for weeks, and each time all they get back is the right answer. Nobody notices that every one of those mistakes comes from the same wrong rule, the student included. (Ronit: swap in your own story here if you have one.)
+Picture a student who believes `b = a` gives `b` its own copy of a list. They get "predict the output" questions wrong for weeks, and each time all they get back is the right answer. Nobody notices that every one of those mistakes comes from the same wrong rule, the student included.
 
 It turns out researchers have been listing these rules since the 1980s: `range` includes its end, `return` prints, a `while` loop stops the moment its condition turns false, assignment makes two variables stay linked like spreadsheet cells. The rules are well documented. What's mostly missing is a tool that notices them in an ordinary student's ordinary homework answer.
 

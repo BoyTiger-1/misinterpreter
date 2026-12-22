@@ -1,7 +1,7 @@
 # Run Misinterpreter locally
 
 ```bash
-cd /Users/ronit/Documents/Hackathons/constructed/app
+cd app
 npm install        # first time only
 npm run dev        # serves on port 5103
 ```
