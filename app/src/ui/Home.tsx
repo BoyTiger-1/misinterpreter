@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { run, type Snapshot, type SnapVal } from '../engine/interp'
-import { MACHINES, machineOutput, normOutput, editDistance, type Machine } from '../engine/diagnose'
+import { normOutput, editDistance, type Machine } from '../engine/diagnose'
+import { groupsFor, nameOf, OutputField, type Group } from './Machines'
 import { MIS_BY_ID } from '../engine/misconceptions'
 import { useData } from '../store'
 import { canon, letterMap } from './Replay'
@@ -13,22 +14,6 @@ const PROGRAMS = [
 ]
 
 const lc = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
-const nameOf = (m: Machine) => m.map((id) => MIS_BY_ID[id].short).join(' + ')
-
-interface Group { key: string; out: string; machines: Machine[]; python: boolean }
-
-function groupsFor(code: string): Group[] {
-  const map = new Map<string, Group>()
-  for (const m of MACHINES) {
-    const o = machineOutput(code, m)
-    const k = o.join('\n')
-    if (!map.has(k)) map.set(k, { key: k, out: k.replace(/^FOREVER$/m, '(runs forever)').replace(/^ERROR$/m, '(error)'), machines: [], python: false })
-    const g = map.get(k)!
-    g.machines.push(m)
-    if (m.length === 0) g.python = true
-  }
-  return [...map.values()].sort((a, b) => Number(b.python) - Number(a.python) || b.machines.length - a.machines.length)
-}
 
 function fmt(v: SnapVal, s: Snapshot): string {
   if (v.t === 'prim' || v.t === 'link') return v.text
@@ -202,21 +187,8 @@ export function Home() {
           only <b>{groups.length} different things</b>, so one answer rules out most suspects. The diagnosis keeps asking whichever question splits the
           remaining suspects best, and stops when it's sure.
         </p>
-        <div className="field">
-          {groups.slice(0, 7).map((g) => {
-            const singles = g.machines.filter((m) => m.length === 1)
-            const label = g.python ? 'Real Python, plus every machine whose wrong rule never fires here'
-              : singles.length ? singles.slice(0, 2).map((m) => MIS_BY_ID[m[0]].short).join(' · ') + (singles.length > 2 ? ` · ${singles.length - 2} more` : '')
-              : 'only when two beliefs act together'
-            const you = youKey === g.key && !g.python
-            return (
-              <div key={g.key} className={`fgroup ${g.python ? 'py' : ''} ${you ? 'you' : ''}`}>
-                <div className="fo">{g.out || '(prints nothing)'}{youKey === g.key ? '   ← you' : ''}<small>{label}</small></div>
-                <div className="fdots" role="img" aria-label={`${g.machines.length} machines`}>{g.machines.map((m) => <i key={m.join('+') || 'py'} title={nameOf(m) || 'Python'} />)}</div>
-              </div>
-            )
-          })}
-          {groups.length > 7 && <p className="fine">and {groups.length - 7} rarer outputs.</p>}
+        <div className="field-wrap">
+          <OutputField groups={groups} youKey={youKey} />
           {!youKey && <p className="fine">{pyGroup.machines.length} machines agree with Python here. Type a guess above to see where yours lands.</p>}
         </div>
       </section>

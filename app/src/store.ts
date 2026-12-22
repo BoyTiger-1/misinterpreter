@@ -15,6 +15,7 @@ export interface ClassRoom {
   custom: Item[] // teacher-written questions in the pool
   maxQuestions: number
   students: StudentResult[]
+  followOf?: string // id of the first-round class this follow-up checks
 }
 export interface SavedSession {
   id: string

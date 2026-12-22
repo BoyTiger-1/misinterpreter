@@ -147,6 +147,15 @@ export function Studio({ editId, openReplay }: { editId?: string; openReplay: (t
           </div>
         </div>
         <div className="groups">
+          <h2 className="side-title">What this question can see{!a.syntax && `: ${a.caught} of ${MISCONCEPTIONS.length} rules`}</h2>
+          {!a.syntax && (
+            <ul className="catch20" aria-label={`${a.caught} of ${MISCONCEPTIONS.length} beliefs change the output`}>
+              {[...MISCONCEPTIONS].sort((x, y) => Number(a.groups.find((g) => g.isPython)?.ids.includes(x.id)) - Number(a.groups.find((g) => g.isPython)?.ids.includes(y.id))).map((m) => {
+                const hidden = a.groups.find((g) => g.isPython)?.ids.includes(m.id)
+                return <li key={m.id} className={hidden ? 'hid' : 'on'} title={m.belief}><i aria-hidden="true" />{m.short}<span className="sr-only">{hidden ? ' (invisible here)' : ' (caught)'}</span></li>
+              })}
+            </ul>
+          )}
           <h2 className="side-title">Answers students would give</h2>
           {a.syntax && <p className="m-err">Fix the syntax error to see the answers.</p>}
           {a.groups.map((g) => (

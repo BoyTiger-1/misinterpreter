@@ -3,12 +3,13 @@ import { ITEMS } from '../engine/items'
 import { MISCONCEPTIONS, MIS_BY_ID, type MisId } from '../engine/misconceptions'
 import { exampleFor, replayAnswers, summarize, type SessionState, type Summary } from '../engine/session'
 import { addResults, decode, download, encode, getData, joinPayload, poolOf, setData, uid, useData, type ClassRoom, type ResultPayload, type StudentResult } from '../store'
-import { makeSampleClass } from './sampleClass'
+import { makeSampleClass, makeSampleFollowUp, FIX_P } from './sampleClass'
 import { ConceptMap } from './ConceptMap'
 import { Report } from './Report'
 import { Runner } from './Runner'
 import { Heatmap } from './Heatmap'
 import { go, type ReplayTarget } from '../App'
+import { compareRounds, followUpBankIds } from '../engine/practice'
 
 
 // ---------------- class list + create ----------------
@@ -117,6 +118,14 @@ export function ClassDashboard({ classId, openReplay }: { classId: string; openR
   }, [rows])
   const share = useMemo(() => Object.fromEntries(Object.entries(prevalence).map(([k, v]) => [k, rows.length ? v / rows.length : 0])) as Record<MisId, number>, [prevalence, rows])
   const ranked = MISCONCEPTIONS.filter((m) => prevalence[m.id] > 0).sort((a, b) => prevalence[b.id] - prevalence[a.id])
+  const parent = c?.followOf ? data.classes.find((x) => x.id === c.followOf) : undefined
+  const followIds = useMemo(() => (c ? followUpBankIds(ranked.map((m) => m.id), ITEMS.filter((i) => c.bankIds.includes(i.id))) : []), [c, ranked.map((m) => m.id).join()]) // eslint-disable-line react-hooks/exhaustive-deps
+  function makeFollowUp() {
+    if (!c) return
+    const f: ClassRoom = { id: uid('c'), name: `${c.name} · follow-up`, createdAt: Date.now(), bankIds: followIds, custom: [], maxQuestions: Math.min(8, followIds.length), students: [], followOf: c.id }
+    setData((d) => ({ ...d, classes: [f, ...d.classes] }))
+    go(`/class/${f.id}`)
+  }
 
   const copyLink = useCallback(async () => {
     if (!c) return
@@ -182,8 +191,17 @@ export function ClassDashboard({ classId, openReplay }: { classId: string; openR
       <div className="dash-head">
         <div>
           <h1 className="display">{c.name}</h1>
+          {parent && <p className="fine">Follow-up check for <a href={`#/class/${parent.id}`}>{parent.name}</a>: questions chosen to show the rules found there.</p>}
           <p className="lede">{c.students.length} result{c.students.length === 1 ? '' : 's'} · {poolOf(c).length} questions in the pool · up to {c.maxQuestions} per student</p>
         </div>
+        {rows.length > 0 && (
+          <figure className="class-field">
+            <div className="cf-dots" role="img" aria-label={`${rows.filter((r) => r.sum.likely.length > 0).length} of ${rows.length} students hold at least one wrong rule`}>
+              {rows.map((r) => <a key={r.st.id} href={`#/class/${c.id}/s/${r.st.id}`} className={r.sum.likely.length ? 'on' : ''} title={`${r.st.name}: ${r.sum.likely.map((id) => MIS_BY_ID[id].short).join(', ') || 'matches Python'}`}>{r.sum.likely.length > 1 ? r.sum.likely.length : ''}</a>)}
+            </div>
+            <figcaption><b>{rows.filter((r) => r.sum.likely.length > 0).length} of {rows.length}</b> students are running at least one wrong rule. Each square is a student; click one for their report.</figcaption>
+          </figure>
+        )}
         <div className="dash-actions no-print">
           <button className="btn btn-ink" onClick={copyLink}>Copy join link</button>
           <a className="btn btn-ghost" href={`#/class/${c.id}/run`}>Run a student on this device</a>
@@ -205,8 +223,12 @@ export function ClassDashboard({ classId, openReplay }: { classId: string; openR
         </div>
       ) : (
         <>
+          {parent && <SinceLastTime parent={parent} rows={rows} />}
           <section className="dash-section">
-            <h2 className="section-title">What to reteach</h2>
+            <div className="rt-headline">
+              <h2 className="section-title">What to reteach{ranked.length ? `: start with ${ranked[0].short.charAt(0).toLowerCase() + ranked[0].short.slice(1)}` : ''}</h2>
+              <p className="rt-legend no-print"><i className="sq" /> one student <i className="sq on" /> holds this rule (engine at least 50% sure)</p>
+            </div>
             <div className="reteach">
               {ranked.slice(0, 6).map((m) => {
                 const who = rows.filter((r) => r.sum.likely.includes(m.id))
@@ -216,15 +238,34 @@ export function ClassDashboard({ classId, openReplay }: { classId: string; openR
                     <div className="rt-n"><span className="rt-big">{who.length}</span><span className="rt-of">of {rows.length}</span></div>
                     <div className="rt-body">
                       <h3>{m.short}</h3>
+                      <div className="rt-squares" role="img" aria-label={`${who.length} of ${rows.length} students`}>
+                        {rows.map((r) => <i key={r.st.id} className={r.sum.likely.includes(m.id) ? 'on' : ''} title={r.st.name} />)}
+                      </div>
                       <p className="rt-belief">{m.belief}</p>
                       <p className="rt-names">{who.map((r) => r.st.name).join(', ')}</p>
-                      {ex && <button className="link no-print" onClick={() => openReplay({ code: ex.code, machine: [m.id], title: ex.title })}>Show the class both machines on "{ex.title}" →</button>}
+                      <p className="rt-links no-print">
+                        <a href={`#/handout/${m.id}/${c.id}`}>Reteach handout</a>
+                        {ex && <button className="link" onClick={() => openReplay({ code: ex.code, machine: [m.id], title: ex.title })}>Replay on "{ex.title}"</button>}
+                      </p>
                     </div>
                   </article>
                 )
               })}
-              {ranked.length === 0 && <p className="lede">No belief is held by any student with at least 50% confidence. Nice.</p>}
+              {ranked.length === 0 && <p className="lede">No belief is held by any student with at least 50% confidence.</p>}
             </div>
+            {ranked.length > 0 && !c.followOf && (
+              <div className="followup no-print">
+                <div>
+                  <h3>After you reteach, check again.</h3>
+                  <p>Makes a short follow-up class that only asks questions able to show the {ranked.length} rule{ranked.length === 1 ? '' : 's'} found here ({followIds.length} questions, up to 8 each). Send its link to the same students; this page will then show, by name, which rules are gone.</p>
+                </div>
+                <div className="followup-actions">
+                  <button className="btn btn-ink" onClick={makeFollowUp}>Make a follow-up check</button>
+                  {c.name.startsWith('Sample:') && <button className="btn" onClick={() => { const f = makeSampleFollowUp(c, followIds); setData((d) => ({ ...d, classes: [f, ...d.classes] })); go(`/class/${f.id}`) }}>Simulate a follow-up</button>}
+                  {c.name.startsWith('Sample:') && <span className="fine">Simulated: each sample student loses each rule with a {Math.round(FIX_P * 100)}% chance. Not a measured effect.</span>}
+                </div>
+              </div>
+            )}
           </section>
 
           <section className="dash-section heat-split">
@@ -275,7 +316,7 @@ export function ClassDashboard({ classId, openReplay }: { classId: string; openR
         </div>
         <div className="panel">
           <h2 className="panel-title">Question pool</h2>
-          <p>All {ITEMS.length} built-in questions{c.custom.length ? `, plus ${c.custom.length} of yours` : ''}. The engine picks each student's next question from this pool.</p>
+          <p>{c.bankIds.length === ITEMS.length ? `All ${ITEMS.length}` : c.bankIds.length} built-in questions{c.custom.length ? `, plus ${c.custom.length} of yours` : ''}. The engine picks each student's next question from this pool.</p>
           {getData().questions.map((q) => (
             <label key={q.id} className="check"><input type="checkbox" checked={c.custom.some((x) => x.id === q.id)} onChange={(e) => togglePool(q.id, e.target.checked)} /> {q.title}</label>
           ))}
@@ -338,5 +379,41 @@ export function RunOnDevice({ classId }: { classId: string }) {
       <p className="eyebrow">{c.name} · {name}</p>
       <Runner pool={poolOf(c)} maxQ={c.maxQuestions} onDone={onDone} demo={false} engineDefault={false} />
     </div>
+  )
+}
+
+// ---------------- follow-up comparison ----------------
+function SinceLastTime({ parent, rows }: { parent: ClassRoom; rows: Analysed[] }) {
+  const before = useAnalysis(parent)
+  const cmp = useMemo(() => compareRounds(before.map((r) => ({ name: r.st.name, likely: r.sum.likely })), rows.map((r) => ({ name: r.st.name, likely: r.sum.likely }))), [before, rows])
+  const found = cmp.matched.reduce((n, r) => n + r.before.length, 0)
+  const cleared = cmp.matched.reduce((n, r) => n + r.cleared.length, 0)
+  const short = (ids: MisId[]) => ids.map((id) => MIS_BY_ID[id].short).join(', ')
+  return (
+    <section className="dash-section since">
+      <h2 className="section-title">Since last time</h2>
+      <div className="since-grid">
+        <div className="since-big">
+          <span className="stat-n">{cleared}<small>/{found}</small></span>
+          <p>rules found in round one were not found again, across {cmp.matched.length} student{cmp.matched.length === 1 ? '' : 's'} matched by name.</p>
+          <p className="fine">"Not found again" means the engine is now under 50% sure, after questions chosen to show that rule. It is evidence the reteach worked, not proof: a follow-up has fewer questions, and students can guess.</p>
+          {parent.name.startsWith('Sample:') && <p className="fine"><b>Simulated.</b> These students are simulated, and the follow-up assumes each one lost each rule with a {Math.round(FIX_P * 100)}% chance. The number shows how the page reads, not how well reteaching works.</p>}
+          {cmp.unmatched.length > 0 && <p className="fine">No round-one result under these names: {cmp.unmatched.join(', ')}.</p>}
+        </div>
+        <table className="dtable">
+          <thead><tr><th>Student</th><th>Gone</th><th>Still there</th><th>New</th></tr></thead>
+          <tbody>
+            {cmp.matched.map((r) => (
+              <tr key={r.name}>
+                <td>{r.name}</td>
+                <td className={r.cleared.length ? 'gone' : 'nil'}>{r.cleared.length ? `✓ ${short(r.cleared)}` : '–'}</td>
+                <td className={r.still.length ? 'still' : 'nil'}>{r.still.length ? `≠ ${short(r.still)}` : '–'}</td>
+                <td className={r.appeared.length ? '' : 'nil'}>{r.appeared.length ? short(r.appeared) : '–'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }

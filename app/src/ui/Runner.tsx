@@ -4,6 +4,7 @@ import { MISCONCEPTIONS, MIS_BY_ID } from '../engine/misconceptions'
 import { answer, finish, printed, start, type SessionState, type Turn } from '../engine/session'
 import type { Item } from '../engine/items'
 import { PERSONAS } from './personas'
+import { SuspectField } from './Machines'
 
 const pct = (p: number) => (p < 0.005 ? '<1%' : `${Math.round(p * 100)}%`)
 
@@ -19,6 +20,7 @@ export function Runner({ pool, maxQ, onDone, demo = true, engineDefault = true }
   const persona = PERSONAS.find((p) => p.id === personaId)!
   const marg = useMemo(() => s.belief.marginals(), [s.belief])
   const pNone = useMemo(() => s.belief.pNone(), [s.belief])
+  const probs = useMemo(() => s.belief.probs(), [s.belief])
   const box = useRef<HTMLTextAreaElement>(null)
   const done = useRef(false)
 
@@ -80,24 +82,25 @@ export function Runner({ pool, maxQ, onDone, demo = true, engineDefault = true }
         </section>
         {showEngine && (
           <aside className="engine">
-            <h2 className="engine-title">What the engine believes so far</h2>
+            <h2 className="engine-title">211 suspects</h2>
             <p className="engine-note">
-              Probability of each belief after {n} answer{n === 1 ? '' : 's'}. This question was picked because the suspects disagree about
-              what it prints: it should tell us <b>{(s.current?.eig ?? 0).toFixed(2)} bits</b>.
+              Every square is one version of Python: the real one, each wrong rule, and each pair. After {n} answer{n === 1 ? '' : 's'}, the dark ones still fit.
+              This question was picked because they disagree about what it prints; it should tell us <b>{(s.current?.eig ?? 0).toFixed(2)} bits</b>.
             </p>
+            <SuspectField probs={probs} />
             <div className="bar-row none">
               <span className="bar-name">No misconception at all</span>
               <span className="bar-track"><span className="bar-fill fill-py" style={{ width: `${pNone * 100}%` }} /></span>
               <span className="bar-val">{pct(pNone)}</span>
             </div>
-            {ranked.slice(0, 9).map((m) => (
+            {ranked.slice(0, 6).map((m) => (
               <div className="bar-row" key={m.id}>
                 <span className="bar-name" title={m.belief}>{m.short}</span>
                 <span className="bar-track"><span className={`bar-fill ${marg[m.id] >= 0.5 ? 'fill-head' : 'fill-muted'}`} style={{ width: `${marg[m.id] * 100}%` }} /></span>
                 <span className="bar-val">{pct(marg[m.id])}</span>
               </div>
             ))}
-            <p className="engine-foot">{MISCONCEPTIONS.length - 9} more beliefs not shown.</p>
+            <p className="engine-foot">{MISCONCEPTIONS.length - 6} more beliefs not shown.</p>
           </aside>
         )}
       </div>

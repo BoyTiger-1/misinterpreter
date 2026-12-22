@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { MISCONCEPTIONS, MIS_BY_ID, type MisId } from '../engine/misconceptions'
 import { evidenceAgainst, evidenceFor, exampleFor, summarize, type SessionState } from '../engine/session'
 import { ConceptMap } from './ConceptMap'
+import { SplitStatic } from './Machines'
 import type { ReplayTarget } from '../App'
 
 const pct = (p: number) => (p < 0.005 ? '<1%' : `${Math.round(p * 100)}%`)
@@ -59,12 +60,13 @@ export function Report({ state, who, meta, actions, openReplay }: {
                   {against.length > 0 && <>; on {against.length} other{against.length === 1 ? '' : 's'} the answer was right, so it isn't applied every time</>}.
                 </p>
                 {ev[0] && (
-                  <div className="ev-sample">
-                    <div><span className="fb-k">Wrote</span><pre className="out out-head">{ev[0].answer}</pre></div>
-                    <div><span className="fb-k">Python prints</span><pre className="out out-py">{ev[0].pythonOut}</pre></div>
-                  </div>
+                  <SplitStatic code={ev[0].item.code} mind={ev[0].exactMachines.find((x) => x.length === 1 && x[0] === m.id) ?? [m.id]} wrote={ev[0].answer} rightLabel={who ? `${who}'s Python` : 'Your Python'} size="sm" />
                 )}
-                <button className="btn btn-head no-print" onClick={() => openReplay(replayFor(m.id))}>Watch both machines run it →</button>
+                <div className="finding-actions no-print">
+                  <button className="btn btn-head" onClick={() => openReplay(replayFor(m.id))}>Watch both machines run it →</button>
+                  <a className="btn" href={`#/fix/${m.id}`}>Work on this rule</a>
+                  <a className="btn" href={`#/handout/${m.id}`}>Reteach handout</a>
+                </div>
               </article>
             )
           })}

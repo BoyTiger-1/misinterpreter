@@ -8,6 +8,9 @@ import { Join } from './ui/Join'
 import { Classes, ClassDashboard, StudentPage, RunOnDevice } from './ui/Teach'
 import { Studio } from './ui/Studio'
 import { DataPage } from './ui/DataPage'
+import { Fix } from './ui/Fix'
+import { Handout } from './ui/Handout'
+import { flushSync } from 'react-dom'
 import type { MisId } from './engine/misconceptions'
 
 export interface ReplayTarget { code: string; machine: MisId[]; title?: string; answer?: string }
@@ -18,7 +21,7 @@ const NAV: { path: string; label: string; hint: string; match: string[] }[] = [
   { path: '/studio', label: 'Question studio', hint: 'write & audit', match: ['studio', 'audit'] },
   { path: '/replay', label: 'Replay', hint: 'two machines', match: ['replay'] },
   { path: '/method', label: 'Does it work?', hint: 'evaluation', match: ['method'] },
-  { path: '/beliefs', label: 'The 20 beliefs', hint: 'catalogue', match: ['beliefs'] },
+  { path: '/beliefs', label: 'The 20 beliefs', hint: 'catalogue', match: ['beliefs', 'fix', 'handout'] },
 ]
 
 function parse(): string[] {
@@ -30,7 +33,12 @@ export default function App() {
   const [seg, setSeg] = useState<string[]>(parse)
   const [target, setTarget] = useState<ReplayTarget | null>(null)
   useEffect(() => {
-    const on = () => setSeg(parse())
+    const on = () => {
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      if (doc.startViewTransition && !reduce) doc.startViewTransition(() => flushSync(() => setSeg(parse())))
+      else setSeg(parse())
+    }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
@@ -57,6 +65,8 @@ export default function App() {
     case 'method': page = <Evidence />; break
     case 'beliefs': page = <Catalogue openReplay={openReplay} />; break
     case 'data': page = <DataPage />; break
+    case 'fix': page = <Fix id={b ?? ''} openReplay={openReplay} />; break
+    case 'handout': page = <Handout id={b ?? ''} classId={c} openReplay={openReplay} />; break
     default: page = <NotFound />
   }
 
