@@ -86,7 +86,7 @@ export function OutputField({ groups, youKey, limit = 7, onPick }: { groups: Gro
 }
 
 // The 211 hypotheses as squares, shaded by how likely each still is. Used while a session runs.
-export function SuspectField({ probs }: { probs: number[] }) {
+export function SuspectField({ probs, answered }: { probs: number[]; answered?: number }) {
   const max = Math.max(...probs)
   const alive = probs.filter((p) => p >= max * 0.05).length
   const rows: [string, number[]][] = [
@@ -107,7 +107,9 @@ export function SuspectField({ probs }: { probs: number[] }) {
           </div>
         </div>
       ))}
-      <figcaption><b>{alive}</b> of {MACHINES.length} machines still fit {alive === 1 ? 'the answers' : 'the answers well enough to matter'}. Darker means more likely.</figcaption>
+      <figcaption>{answered === 0
+        ? <>No answers yet. The shading is the starting guess: most students hold no wrong rule or one, so pairs start faint.</>
+        : <><b>{alive}</b> of {MACHINES.length} machines still fit the answers well enough to matter. Darker means more likely.</>}</figcaption>
     </figure>
   )
 }

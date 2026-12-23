@@ -119,9 +119,9 @@ export function Evidence() {
       <LiveSim />
       <div className="tiles">
         <div className="stat"><span className="stat-n">{ITEMS.length}<small>/{ITEMS.length}</small></span><span className="stat-k">questions where our interpreter matches CPython 3.9 exactly</span></div>
-        <div className="stat"><span className="stat-n">{pc(a.precision)}</span><span className="stat-k">of flagged beliefs were really held (precision, {D.maxQuestions} questions)</span></div>
-        <div className="stat"><span className="stat-n">{pc(a.recall)}</span><span className="stat-k">of held beliefs were found, vs {pc(r.recall)} asking the same number in random order</span></div>
-        <div className="stat"><span className="stat-n">{D.cleanStudentFalseAlarms}</span><span className="stat-k">false alarms for a student who answers everything right</span></div>
+        <div className="stat"><span className="stat-n">{pc(a.precision)}</span><span className="stat-k">of flagged beliefs were really held (precision after {D.maxQuestions} questions, simulated students)</span></div>
+        <div className="stat"><span className="stat-n">{pc(a.recall)}</span><span className="stat-k">of held beliefs were found, vs {pc(r.recall)} asking the same number in random order (simulated students)</span></div>
+        <div className="stat"><span className="stat-n">{D.cleanStudentFalseAlarms}</span><span className="stat-k">false alarms for a simulated student who answers everything right</span></div>
       </div>
       <div className="charts">
         <LineChart title="Beliefs recovered" metric="recall" note="Share of all held beliefs flagged at ≥50% probability." />

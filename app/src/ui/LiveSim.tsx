@@ -51,7 +51,7 @@ export function LiveSim() {
         <button className="btn btn-ink" onClick={go} disabled={running}>{sum ? 'Run another student' : running ? 'Running…' : 'Run a simulated student'}</button>
         <p className="fine">Same simulator as the numbers below: beliefs applied {Math.round(APPLY * 100)}% of the time, {Math.round(SLIP * 100)}% slips. One run is luck; the charts below average 400.</p>
       </div>
-      <SuspectField probs={s.belief.probs()} />
+      <SuspectField probs={s.belief.probs()} answered={s.turns.length} />
     </section>
   )
 }

@@ -87,7 +87,7 @@ export function Runner({ pool, maxQ, onDone, demo = true, engineDefault = true }
               Every square is one version of Python: the real one, each wrong rule, and each pair. After {n} answer{n === 1 ? '' : 's'}, the dark ones still fit.
               This question was picked because they disagree about what it prints; it should tell us <b>{(s.current?.eig ?? 0).toFixed(2)} bits</b>.
             </p>
-            <SuspectField probs={probs} />
+            <SuspectField probs={probs} answered={n} />
             <div className="bar-row none">
               <span className="bar-name">No misconception at all</span>
               <span className="bar-track"><span className="bar-fill fill-py" style={{ width: `${pNone * 100}%` }} /></span>
