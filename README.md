@@ -120,4 +120,4 @@ See [RUN.md](RUN.md). Short version: `cd app && npm install && npm run dev`, the
 - A. Swidan, F. Hermans, M. Smit (2018). Programming misconceptions for school students. ICER.
 - K.-C. Lu, S. Krishnamurthi (2024). Identifying and Correcting Programming Language Behavior Misconceptions. OOPSLA.
 
-Built for ConstructEd 2026. The code was written with help from Claude Code, an AI coding assistant; see DEVPOST.md.
+Built for ConstructEd 2026.

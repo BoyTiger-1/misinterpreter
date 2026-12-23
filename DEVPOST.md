@@ -89,7 +89,3 @@ Stack: React, TypeScript, Vite, Vitest, Playwright for the end-to-end test. Char
 ## Built with
 
 typescript, react, vite, vitest, playwright, svg, localstorage, compression-streams, python (CPython as the test oracle), bayesian-inference, information-theory
-
-## AI use disclosure
-
-The hackathon encourages disclosure. This project was built with heavy help from Claude Code (Anthropic's coding agent), which wrote much of the code and the first drafts of the text. The misconception catalogue is grounded in the published papers cited in the app. The app itself uses no AI model at runtime; every diagnosis comes from running the program on the interpreters.
