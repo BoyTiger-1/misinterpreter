@@ -2,7 +2,7 @@
 
 Misinterpreter figures out which wrong version of Python a student is running in their head, and then shows the teacher which of those wrong versions are common across the whole class.
 
-A student reads a short program and types what they think it prints. We run the same program on 211 interpreters that are broken on purpose. Each one has a switch flipped for a misconception that turns up again and again in studies of beginner programmers: assigning a list to a new name copies it, `range(2, 5)` includes 5, `return` prints its value, a `while` loop quits partway through its body once the test turns false, and 16 more. If one of the broken interpreters prints exactly what the student wrote, that interpreter is our explanation for the answer.
+A student reads a short program and types what they think it prints. We run the same program on 210 interpreters that are broken on purpose, plus real Python. Each one has a switch flipped for a misconception that turns up again and again in studies of beginner programmers: assigning a list to a new name copies it, `range(2, 5)` includes 5, `return` prints its value, a `while` loop quits partway through its body once the test turns false, and 16 more. If one of the broken interpreters prints exactly what the student wrote, that interpreter is our explanation for the answer.
 
 The home page is the tool itself: type what a short program prints, and real Python and "your Python" (the broken interpreter that prints your answer) run side by side and split on the exact line where your rule kicks in.
 

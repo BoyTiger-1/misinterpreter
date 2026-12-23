@@ -2,14 +2,14 @@
 
 **Project name:** Misinterpreter
 
-**Tagline (≤200 chars):** A student predicts what a Python program prints. We run it on 211 deliberately broken interpreters, one per known misconception, to find the wrong rule they're actually using.
+**Tagline (≤200 chars):** A student predicts what a Python program prints. We test the answer against 20 known misconceptions, alone and in pairs, to find the wrong rule they're actually using.
 
 **Suggested tracks:** App/Software Development. Thematic: Understand and Diagnose (primary), Explain and Explore (the replay).
 
 **Links:**
 - Prototype: https://boytiger-1.github.io/misinterpreter/
 - GitHub: https://github.com/BoyTiger-1/misinterpreter
-- Demo video: optional, not included
+- Demo video: script in VIDEO_SCRIPT.md, link to be added
 
 ---
 
