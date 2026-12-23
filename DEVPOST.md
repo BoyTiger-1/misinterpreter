@@ -40,6 +40,12 @@ Around that loop:
 
 It all runs in the browser. There's no login and no server, and student answers stay on the device until the student sends them, so it works on a locked-down school Chromebook.
 
+After a diagnosis, three things turn the result into action:
+
+- Work on a rule. A student sees one program split on the exact line where their rule kicks in, then predicts programs picked because that rule would print something different from Python, until they get three right in a row.
+- Reteach handout. The teacher gets one printable page per rule: a worked example, three questions, and an answer key that also shows the wrong answer a student still holding the rule will write.
+- Follow-up check. One button makes a short follow-up class that only asks questions able to show the rules found in round one. When the same students take it, the class page lists by name which rules are gone, still there or new. "Gone" means the engine is now under 50% sure, so it is evidence, not proof.
+
 ## How we built it
 
 The core is a Python interpreter written in TypeScript (tokenizer, recursive-descent parser, tree-walking evaluator) covering the subset intro courses use. Every misconception is a flag checked at one specific point in the interpreter. `ALIAS_COPIES` copies a list on `b = a`. `RANGE_INCLUSIVE` extends `range`'s stop. `LINKED_VARS` stores `b = a + 1` as a live formula that's re-evaluated each time `b` is read. `WHILE_WATCHES` re-tests the loop condition after every statement. With all flags off, output matches CPython on all 52 bank questions, and the test suite checks that by running `python3` on each one.
@@ -48,7 +54,7 @@ Diagnosis is exact Bayesian inference over 211 hypotheses: no belief, any single
 
 A session is stored as its list of answers. The result code a student sends is that list compressed (deflate plus base64url), and the teacher's dashboard replays it through the same engine, so both sides always see the same diagnosis without a server in between. Classes, saved questions and sessions live in localStorage, with a backup file for moving between machines.
 
-We tested the full product with a headless browser script that plays both roles: it creates a class, joins it as a student on a phone-sized screen, sends the code back, checks the roster, saves a studio question and downloads a backup, and it fails on any console error. 81 unit tests cover the interpreter against CPython, detectability of every belief, the diagnosis of sample students and the result-code round trip.
+We tested the full product with a headless browser script that plays both roles: it creates a class, joins it as a student on a phone-sized screen, sends the code back, checks the roster, saves a studio question and downloads a backup, and it fails on any console error. 88 unit tests cover the interpreter against CPython, detectability of every belief, the diagnosis of sample students and the result-code round trip.
 
 Stack: React, TypeScript, Vite, Vitest, Playwright for the end-to-end test. Charts are hand-written SVG. Fonts are Instrument Serif and IBM Plex. No AI model runs inside the app.
 
@@ -78,7 +84,7 @@ Stack: React, TypeScript, Vite, Vitest, Playwright for the end-to-end test. Char
 - Mining answers that no rule explains to discover misconceptions we haven't encoded.
 - Automatic question generation: search over program templates for questions that split specific pairs of beliefs.
 - Variable-value questions ("what is `x` after line 4?") using the same machines, and more of the language (dicts, classes, recursion).
-- Tracking a class over time: run the diagnosis again after reteaching and show which beliefs went away.
+- Following a class over more than two rounds, and matching students by something sturdier than a typed name.
 
 ## Built with
 

@@ -38,7 +38,6 @@ export function Classes() {
 
   return (
     <div>
-      <p className="eyebrow">For teachers</p>
       <h1 className="display">Your classes</h1>
       <p className="lede">
         Make a class, send students the join link, and collect their results. Each student gets an adaptive set of tracing questions;

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import evalData from '../data/eval.json'
 import { ITEMS } from '../engine/items'
 import { MIS_BY_ID, type MisId } from '../engine/misconceptions'
+import { LiveSim } from './LiveSim'
 
 type Pt = { k: number; exact: number; precision: number; recall: number; f1: number; possiblePrecision: number; possibleRecall: number }
 const D = evalData as unknown as {
@@ -108,7 +109,6 @@ export function Evidence() {
   const r = D.random[D.maxQuestions - 1]
   return (
     <div className="evidence">
-      <p className="eyebrow">Evaluation</p>
       <h1 className="display">Does it find the right belief?</h1>
       <p className="lede">
         We can't give the app to a class before the deadline, so we tested it on {D.n} simulated students whose beliefs we chose.
@@ -116,6 +116,7 @@ export function Evidence() {
         the time (the engine assumes 85%), slip on {pc(D.simSlip)} of answers (engine assumes 10%), and one student in ten holds
         three beliefs, which the engine can't even represent (it considers at most two).
       </p>
+      <LiveSim />
       <div className="tiles">
         <div className="stat"><span className="stat-n">{ITEMS.length}<small>/{ITEMS.length}</small></span><span className="stat-k">questions where our interpreter matches CPython 3.9 exactly</span></div>
         <div className="stat"><span className="stat-n">{pc(a.precision)}</span><span className="stat-k">of flagged beliefs were really held (precision, {D.maxQuestions} questions)</span></div>

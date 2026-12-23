@@ -82,7 +82,6 @@ export function Studio({ editId, openReplay }: { editId?: string; openReplay: (t
 
   return (
     <div className="studio">
-      <p className="eyebrow">Question studio</p>
       <h1 className="display">Write a question. See what it can catch.</h1>
       <p className="lede">
         Type a short program. As you type, it runs on every wrong machine and the answers students would give get grouped. A belief

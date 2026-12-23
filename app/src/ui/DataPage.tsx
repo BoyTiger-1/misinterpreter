@@ -24,7 +24,6 @@ export function DataPage() {
 
   return (
     <div className="datapage">
-      <p className="eyebrow">Your data</p>
       <h1 className="display">Everything lives in this browser.</h1>
       <p className="lede">
         Misinterpreter has no server and no accounts. Classes, results, your questions and saved sessions are kept in this browser's

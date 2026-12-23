@@ -29,7 +29,6 @@ export function Join({ code }: { code: string; openReplay: (t: ReplayTarget) => 
   if (!started) {
     return (
       <div className="join">
-        <p className="eyebrow">You've been invited to</p>
         <h1 className="display">{p.n}</h1>
         <p className="lede">
           You'll read up to {p.m} short Python programs and type what each one prints. There's no grade: the point is to find which

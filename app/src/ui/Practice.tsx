@@ -24,7 +24,6 @@ export function Practice() {
   return (
     <div className="diag">
       <section className="diag-intro">
-        <p className="eyebrow">Practice on your own</p>
         <h1 className="display">What will this print?</h1>
         <p className="lede">
           Type what you think each program prints. Every answer is checked against Python and against 211 deliberately broken versions
@@ -42,7 +41,6 @@ export function MySessions() {
   if (!data.sessions.length) {
     return (
       <div className="empty">
-        <p className="eyebrow">My sessions</p>
         <h1 className="display">No sessions on this device yet.</h1>
         <p className="lede">Finished practice sessions and class sessions you take here are saved in this browser so you can look back at them.</p>
         <a className="btn btn-ink" href="#/practice">Start a practice session</a>
@@ -51,7 +49,6 @@ export function MySessions() {
   }
   return (
     <div>
-      <p className="eyebrow">My sessions</p>
       <h1 className="display">Your past sessions</h1>
       <p className="lede">Stored only in this browser. Open one to see the report again or send it to a teacher.</p>
       <div className="cards">

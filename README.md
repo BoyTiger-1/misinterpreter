@@ -43,8 +43,20 @@ There's a one-click sample class of 24 simulated students, so you can see a full
 
   ![Question studio](docs/6-studio.png)
 
-- Does it work?: the evaluation below, with charts.
-- The 20 beliefs: the catalogue, with sources and a replay for each.
+- Work on a rule: from a report or the catalogue, a student sees one program run on both machines, split on the marked line, then predicts short programs chosen because that rule would print something different from Python. Three right in a row ends it; the finished page prints. If the bank runs out of questions for that rule first, it says so.
+
+  ![Working on one rule](docs/7-fix.png)
+
+- Reteach handout: one printable page per rule for the teacher. It has the rule next to what Python does, a worked example with the split line marked, three predict-the-output questions, and an answer key that lists the wrong answer a student who still holds the rule will write. Opened from a class, it also says how many students in that class hold the rule.
+
+  ![Reteach handout](docs/8-handout.png)
+
+- Follow-up check: after reteaching, one button on the class page makes a short follow-up class (up to 8 questions) that only asks questions able to show the rules found in round one. Send its link to the same students. Its dashboard then lists, by name, which rules are gone, still there or new. The sample class can simulate a follow-up; that simulation assumes each student loses each rule with a 60% chance, and the page says so. It is not a measured effect.
+
+  ![Follow-up: since last time](docs/9-followup.png)
+
+- Does it work?: the evaluation below, with charts and a live panel that runs one simulated student through the real engine and shows the 211 suspects narrowing.
+- The 20 beliefs: the catalogue. Each rule sits next to the shortest bank program it changes, run on both machines.
 - Your data: download a backup of everything, restore it on another machine, or delete it all.
 
 The student side works on a phone:
@@ -81,9 +93,10 @@ A student who answers every question correctly gets zero false alarms. The per-b
 
 From `app/`:
 
-- `npm test`: 81 tests. The interpreter matches CPython on every bank question, every belief changes the output of at least two questions, the sample personas are diagnosed exactly, answers are normalised sensibly, a replayed result code gives the same diagnosis as the live session, and the sample class builds.
+- `npm test`: 88 tests. The interpreter matches CPython on every bank question, every belief changes the output of at least two questions, the sample personas are diagnosed exactly, answers are normalised sensibly, a replayed result code gives the same diagnosis as the live session, the sample class builds, and the new pieces work: targeted questions really differ from Python for each rule, the drill passes after three in a row and resets on a wrong answer, and a follow-up round only uses its targeted pool and matches students by name.
 - `npm run eval`: re-runs the 400-student simulation.
 - `node e2e/flow.mjs <screenshot dir>` (with the dev server running): a headless browser goes through the whole loop. It opens the sample class, creates a class, joins it as a student on a phone-sized screen, sends the result code back, checks the roster, saves a studio question, runs a practice session, jumps in the replay and downloads a backup. It fails on any console error.
+- `node e2e/pages.mjs <dir>` (dev server running): opens every page at 1440x900, 1920x1080 and 390x844, saves a screenshot of each and fails on horizontal overflow or page errors.
 
 ## Running it
 
@@ -95,6 +108,7 @@ See [RUN.md](RUN.md). Short version: `cd app && npm install && npm run dev`, the
 - At most two beliefs per student per diagnosis. That's why three-belief students are in the evaluation.
 - Only print-prediction questions so far. Variable-value questions ("what is `x` after line 4?") would use the same machines.
 - Results move by code or file because there's no server. A school that wants live syncing would need a small backend, which we left out on purpose.
+- The follow-up comparison matches students by typed name, so a different spelling counts as a new student. A follow-up has fewer questions than round one, so "gone" is evidence, not proof.
 - Real classroom validation: compare the engine's labels with think-aloud interviews.
 
 ## Sources for the catalogue
