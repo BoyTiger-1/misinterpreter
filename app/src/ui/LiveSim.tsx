@@ -38,18 +38,15 @@ export function LiveSim() {
   const names = (ids: MisId[]) => ids.length ? ids.map((id) => MIS_BY_ID[id].short).join(' + ') : 'no wrong rule'
   const hit = sum ? sum.likely.filter((id) => mind.includes(id)).length : 0
 
+  const good = sum && sum.likely.length === mind.length && hit === mind.length
   return (
-    <section className="live" aria-label="One simulated student, live">
-      <div className="live-text">
-        <p className="live-k">One simulated student, answered live</p>
-        <p className="live-big">{sum ? (sum.likely.length === mind.length && hit === mind.length ? '✓ Exactly right.' : hit > 0 ? 'Partly right.' : mind.length === 0 && sum.likely.length === 0 ? '✓ Exactly right.' : 'Missed this time.') : running ? `Question ${s.turns.length + 1}…` : 'Press run to watch the suspects narrow.'}</p>
-        <dl className="live-dl">
-          <dt>Secretly holds</dt><dd className="head">{running || sum ? names(mind) : 'hidden until it runs'}</dd>
-          <dt>Engine flagged</dt><dd>{sum ? names(sum.likely) : '…'}</dd>
-          <dt>Questions</dt><dd>{s.turns.length} of at most {MAX_QUESTIONS}</dd>
-        </dl>
-        <button className="btn btn-ink" onClick={go} disabled={running}>{sum ? 'Run another student' : running ? 'Running…' : 'Run a simulated student'}</button>
-        <p className="fine">Same simulator as the numbers below: beliefs applied {Math.round(APPLY * 100)}% of the time, {Math.round(SLIP * 100)}% slips. One run is luck; the charts below average 400.</p>
+    <section className="live sheet" aria-label="One made-up student, live">
+      <div>
+        <h2 className="h2">{sum ? (good ? 'Exactly right.' : hit > 0 ? 'Partly right.' : 'Missed this one.') : running ? `Question ${s.turns.length + 1}…` : 'Test it yourself'}</h2>
+        <p>We make up a student with secret wrong rules. The engine only sees the answers.</p>
+        <dl className="live-dl"><dt>Secretly thinks</dt><dd>{running || sum ? names(mind) : 'hidden until you start'}</dd><dt>Engine says</dt><dd>{sum ? names(sum.likely) : '…'}</dd><dt>Questions</dt><dd>{s.turns.length} of at most {MAX_QUESTIONS}</dd></dl>
+        <button className="btn main" onClick={go} disabled={running}>{sum ? 'Try another' : running ? 'Answering…' : 'Make up a student'}</button>
+        <p className="fine">One student is luck. The figures on this page come from 400.</p>
       </div>
       <SuspectField probs={s.belief.probs()} answered={s.turns.length} />
     </section>

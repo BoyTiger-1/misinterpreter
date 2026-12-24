@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core'
 const OUT = process.argv[2] || '../docs'
 const exe = process.env.HOME + '/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing'
 const b = await chromium.launch({ executablePath: exe, headless: true })
-const U = 'http://localhost:5103/'
+const U = 'http://localhost:5143/'
 const errs = []
 async function ctx(vp = { width: 1440, height: 900 }) {
   const c = await b.newContext({ viewport: vp, deviceScaleFactor: 2, permissions: ['clipboard-read', 'clipboard-write'] })

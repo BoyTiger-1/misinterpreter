@@ -21,12 +21,12 @@ function highlight(line: string): ReactNode[] {
   return out
 }
 
-export function Code({ code, active, tone, compact }: { code: string; active?: number; tone?: 'py' | 'head'; compact?: boolean }) {
+export function Code({ code, active, mark, compact }: { code: string; active?: number; mark?: number; compact?: boolean }) {
   const lines = code.split('\n')
   return (
-    <pre className={`code ${compact ? 'code-compact' : ''} ${tone ? `code-${tone}` : ''}`}>
+    <pre className={`code ${compact ? 'code-compact' : ''}`}>
       {lines.map((l, i) => (
-        <div key={i} className={`code-line ${active === i + 1 ? 'is-active' : ''}`}>
+        <div key={i} className={`code-line ${active === i + 1 ? 'is-active' : ''} ${mark === i + 1 ? 'is-split' : ''}`}>
           <span className="code-ln">{i + 1}</span>
           <span className="code-text">{highlight(l)}{l === '' ? ' ' : ''}</span>
         </div>

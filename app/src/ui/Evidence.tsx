@@ -26,10 +26,10 @@ function LineChart({ title, metric, note }: { title: string; metric: keyof Pt; n
     <figure className="chart">
       <div className="chart-head">
         <figcaption><b>{title}</b><span>{note}</span></figcaption>
-        <button className="link" onClick={() => setTable(!table)}>{table ? 'chart' : 'table'}</button>
+        <button className="link" onClick={() => setTable(!table)}>{table ? 'Show chart' : 'Show table'}</button>
       </div>
       {table ? (
-        <table className="dtable"><thead><tr><th>Questions</th><th>Adaptive</th><th>Random order</th></tr></thead>
+        <table className="tbl"><thead><tr><th>Questions</th><th>Adaptive</th><th>Random order</th></tr></thead>
           <tbody>{a.map((p, i) => <tr key={p.k}><td>{p.k}</td><td>{pc(p[metric] as number)}</td><td>{pc(r[i][metric] as number)}</td></tr>)}</tbody></table>
       ) : (
         <div className="chart-wrap">
@@ -46,11 +46,11 @@ function LineChart({ title, metric, note }: { title: string; metric: keyof Pt; n
             {[1, 5, 10, 15, 20].map((k) => <text key={k} x={x(k)} y={H - B + 18} className="axis" textAnchor="middle">{k}</text>)}
             <text x={(L + W - R) / 2} y={H - 6} className="axis" textAnchor="middle">questions answered</text>
             <line x1={x(D.maxQuestions)} x2={x(D.maxQuestions)} y1={T} y2={H - B} className="marker" />
-            <text x={x(D.maxQuestions) + 4} y={T + 10} className="axis">app's cap</text>
+            <text x={x(D.maxQuestions) + 4} y={T + 10} className="axis">most we ask</text>
             <path d={path(r)} className="ln ln-base" />
             <path d={path(a)} className="ln ln-main" />
             <text x={x(a[last].k) + 8} y={y(a[last][metric] as number) + 4} className="dl dl-main">Adaptive</text>
-            <text x={x(r[last].k) + 8} y={y(r[last][metric] as number) + 4} className="dl">Random order</text>
+            <text x={x(r[last].k) + 8} y={y(r[last][metric] as number) + 4} className="dl">Random</text>
             <circle cx={x(a[at].k)} cy={y(a[at][metric] as number)} r={4} className="pt-main" />
             {hover && (
               <g>
@@ -82,11 +82,11 @@ function PerBelief() {
   return (
     <figure className="chart">
       <div className="chart-head">
-        <figcaption><b>Recovered after {D.maxQuestions} questions, belief by belief</b><span>Share of simulated students holding the belief whom the engine flagged. False flags across all beliefs: {rows.reduce((s, r) => s + r.fp, 0)}.</span></figcaption>
-        <button className="link" onClick={() => setTable(!table)}>{table ? 'chart' : 'table'}</button>
+        <figcaption><b>Found after {D.maxQuestions} questions, rule by rule</b><span>Share of the made-up students holding each rule that the engine caught. Wrongly named, across all rules: {rows.reduce((s, r) => s + r.fp, 0)}.</span></figcaption>
+        <button className="link" onClick={() => setTable(!table)}>{table ? 'Show chart' : 'Show table'}</button>
       </div>
       {table ? (
-        <table className="dtable"><thead><tr><th>Belief</th><th>Students holding it</th><th>Flagged</th><th>False flags</th></tr></thead>
+        <table className="tbl"><thead><tr><th>Wrong rule</th><th>Students holding it</th><th>Found</th><th>Wrongly named</th></tr></thead>
           <tbody>{rows.map((r) => <tr key={r.id}><td>{MIS_BY_ID[r.id].short}</td><td>{r.n}</td><td>{r.tp} ({pc(r.recall)})</td><td>{r.fp}</td></tr>)}</tbody></table>
       ) : (
         <div className="hbars">
@@ -95,7 +95,7 @@ function PerBelief() {
               <span className="hbar-name">{MIS_BY_ID[r.id].short}</span>
               <span className="hbar-track"><span className="hbar-fill" style={{ width: `${r.recall * 100}%` }} /></span>
               <span className="hbar-val">{pc(r.recall)}</span>
-              {hover === r.id && <span className="hbar-tip">{r.tp} of {r.n} students flagged · {r.fp} false flags</span>}
+              {hover === r.id && <span className="hbar-tip">{r.tp} of {r.n} students found, {r.fp} wrongly named</span>}
             </div>
           ))}
         </div>
@@ -107,41 +107,38 @@ function PerBelief() {
 export function Evidence() {
   const a = D.adaptive[D.maxQuestions - 1]
   const r = D.random[D.maxQuestions - 1]
+  const found = Math.round(a.recall * 100)
   return (
     <div className="evidence">
-      <h1 className="display">Does it find the right belief?</h1>
-      <p className="lede">
-        We can't give the app to a class before the deadline, so we tested it on {D.n} simulated students whose beliefs we chose.
-        The simulator is deliberately harsher than the model the engine assumes: students apply each belief only {pc(D.simApply)} of
-        the time (the engine assumes 85%), slip on {pc(D.simSlip)} of answers (engine assumes 10%), and one student in ten holds
-        three beliefs, which the engine can't even represent (it considers at most two).
-      </p>
-      <LiveSim />
-      <div className="tiles">
-        <div className="stat"><span className="stat-n">{ITEMS.length}<small>/{ITEMS.length}</small></span><span className="stat-k">questions where our interpreter matches CPython 3.9 exactly</span></div>
-        <div className="stat"><span className="stat-n">{pc(a.precision)}</span><span className="stat-k">of flagged beliefs were really held (precision after {D.maxQuestions} questions, simulated students)</span></div>
-        <div className="stat"><span className="stat-n">{pc(a.recall)}</span><span className="stat-k">of held beliefs were found, vs {pc(r.recall)} asking the same number in random order (simulated students)</span></div>
-        <div className="stat"><span className="stat-n">{D.cleanStudentFalseAlarms}</span><span className="stat-k">false alarms for a simulated student who answers everything right</span></div>
+      <div className="ev-top">
+        <div>
+          <h1 className="h1 huge">It finds about two in three.</h1>
+          <p className="lead">We tested it on {D.n} made-up students whose wrong rules we chose. After {D.maxQuestions} questions it found {found}% of them. It has not been tried with a real class.</p>
+        </div>
+        <figure className="hundred" aria-label={`${found} of 100 wrong rules found`}><div aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <i key={i} className={i < found ? 'on' : ''} />)}</div><figcaption>Of every 100 wrong rules held, {found} found and {100 - found} missed</figcaption></figure>
       </div>
+      <ul className="facts">
+        <li><b>{pc(a.precision)}</b><span>of the rules it named were really held, in this simulation</span></li>
+        <li><b>{pc(r.recall)}</b><span>found when the same questions came in random order, against {pc(a.recall)}</span></li>
+        <li><b>{D.cleanStudentFalseAlarms}</b><span>false alarms for a made-up student who gets everything right</span></li>
+        <li><b>{ITEMS.length} of {ITEMS.length}</b><span>built-in questions where our Python prints the same as CPython</span></li>
+      </ul>
+      <LiveSim />
       <div className="charts">
-        <LineChart title="Beliefs recovered" metric="recall" note="Share of all held beliefs flagged at ≥50% probability." />
-        <LineChart title="Whole diagnosis exactly right" metric="exact" note="Flagged set equals the true set, including 'none'." />
+        <LineChart title="Wrong rules found" metric="recall" note="Share of all rules held that the engine was at least 50% sure of" />
+        <LineChart title="Whole student exactly right" metric="exact" note="Every rule found and nothing extra, including “none”" />
       </div>
       <PerBelief />
       <section className="method">
-        <h2 className="display-2">How the numbers are made</h2>
+        <h2 className="h2">How we tested, and what it means</h2>
         <ol>
-          <li><b>Correctness of the real machine.</b> The test suite runs every bank question through CPython and through our interpreter with no beliefs switched on, and requires identical output.</li>
-          <li><b>Every belief is detectable.</b> A second test requires each of the 20 beliefs to change the output of at least two questions.</li>
-          <li><b>Simulated students.</b> Each draws 0 to 3 beliefs, then answers questions by running the program on a machine where each belief fires with probability {D.simApply}, with random slips (a digit off, a dropped line).</li>
-          <li><b>Two policies.</b> Adaptive picks the question with the highest expected information gain over the 211 hypotheses; the baseline asks the same bank in random order. Same students, same seed.</li>
+          <li><b>The students are harder than the engine expects.</b> They use each wrong rule only {pc(D.simApply)} of the time (the engine assumes 85%), slip on {pc(D.simSlip)} of answers (it assumes 10%), and one in ten holds three rules, which it cannot represent.</li>
+          <li><b>Our Python is checked against the real one.</b> The tests run every built-in question through CPython and require the same output.</li>
+          <li><b>Every rule can be seen.</b> Each of the 20 changes the output of at least two questions.</li>
+          <li><b>Same students, two orders.</b> “Adaptive” asks the question expected to tell it most. “Random order” uses the same bank.</li>
         </ol>
-        <p>
-          The weakest beliefs in the chart are the ones the bank can only catch on a couple of questions, or that hide behind another
-          belief (a student who thinks "return prints" also changes the output of questions meant for scope). The auditor tab is how we
-          found those gaps; adding questions that isolate them is the cheapest way to raise the numbers.
-          Reproduce with <code>npm run eval</code>.
-        </p>
+        <p><b>What this does not show:</b> that real students behave like made-up ones. The next step is a real classroom, comparing the engine’s answer with what students say when they explain their thinking. Until then, treat a stack as a good lead and check it.</p>
+        <p className="fine">The weakest rules in the chart are those only a few questions can show. Run it again with <code>npm run eval</code>.</p>
       </section>
     </div>
   )

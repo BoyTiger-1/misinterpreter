@@ -3,6 +3,7 @@ import { Code } from './Code'
 import { run, type Snapshot, type SnapVal } from '../engine/interp'
 import { ITEMS } from '../engine/items'
 import { MISCONCEPTIONS, MIS_BY_ID, type MisId } from '../engine/misconceptions'
+import { Icon } from './kit'
 import type { ReplayTarget } from '../App'
 
 const DEFAULT: ReplayTarget = { code: ITEMS.find((i) => i.id === 'r1')!.code, machine: ['ALIAS_COPIES'], title: 'Two names, one list' }
@@ -60,80 +61,40 @@ export function Replay({ target, setTarget }: { target: ReplayTarget | null; set
     setMachine([...new Set(next)])
   }
 
+  const at = (i: number) => setStep(Math.max(0, Math.min(total - 1, i)))
   return (
-    <div className="replay">
-      <section className="replay-head">
-        <div>
-          <p className="eyebrow">Replay{t.title ? `: ${t.title}` : ''}</p>
-          <h1 className="display">Two machines, one program.</h1>
-          <p className="lede">
-            On the left, Python. On the right, Python as it would behave if <b className="ink-head">{names ? names.charAt(0).toLowerCase() + names.slice(1) : 'nothing were wrong'}</b>.
-            Step through both and watch for the first line where they stop agreeing.
-          </p>
+    <div className="replay" onKeyDown={(e) => { if (/INPUT|SELECT|TEXTAREA/.test((e.target as HTMLElement).tagName)) return; if (e.key === 'ArrowRight') at(step + 1); if (e.key === 'ArrowLeft') at(step - 1) }}>
+      <div className="rp-top">
+        <div><h1 className="h1">Side by side</h1><p className="lead">The same program, run by Python and by someone who thinks: {names ? <b>{names}</b> : 'exactly what Python does'}.</p></div>
+        <div className="rp-pick">
+          <label className="field">Program<select value={ITEMS.find((i) => i.code === code)?.id ?? ''} onChange={(e) => { const it = ITEMS.find((i) => i.id === e.target.value); if (it) { setCode(it.code); setTarget({ code: it.code, machine, title: it.title }) } }}><option value="">Your own</option>{ITEMS.map((i) => <option key={i.id} value={i.id}>{i.title}</option>)}</select></label>
+          {[0, 1].map((slot) => <label key={slot} className="field">{slot === 0 ? 'Wrong rule' : 'And also'}<select value={machine[slot] ?? ''} onChange={(e) => setSlot(slot, e.target.value)}><option value="">None</option>{MISCONCEPTIONS.map((m) => <option key={m.id} value={m.id}>{m.short}</option>)}</select></label>)}
+          <button className="btn" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit the program'}</button>
         </div>
-        <div className="replay-controls">
-          <label>Program
-            <select value={ITEMS.find((i) => i.code === code)?.id ?? ''} onChange={(e) => { const it = ITEMS.find((i) => i.id === e.target.value); if (it) { setCode(it.code); setTarget({ code: it.code, machine, title: it.title }) } }}>
-              <option value="">Your own code</option>
-              {ITEMS.map((i) => <option key={i.id} value={i.id}>{i.title}</option>)}
-            </select>
-          </label>
-          {[0, 1].map((slot) => (
-            <label key={slot}>{slot === 0 ? 'Wrong belief' : 'plus (optional)'}
-              <select value={machine[slot] ?? ''} onChange={(e) => setSlot(slot, e.target.value)}>
-                <option value="">{slot === 0 ? 'none: plain Python' : 'nothing else'}</option>
-                {MISCONCEPTIONS.map((m) => <option key={m.id} value={m.id}>{m.short}</option>)}
-              </select>
-            </label>
-          ))}
-          <button className="btn btn-ghost" onClick={() => setEditing(!editing)}>{editing ? 'Done editing' : 'Edit the code'}</button>
-        </div>
-      </section>
-
-      {editing && <textarea className="answer code-edit" rows={Math.max(6, code.split('\n').length + 1)} value={code} spellCheck={false} onChange={(e) => setCode(e.target.value)} />}
-
-      <div className="stepper">
-        <button className="btn btn-ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>← Back</button>
-        <input type="range" min={0} max={Math.max(0, total - 1)} value={step} onChange={(e) => setStep(Number(e.target.value))} aria-label="Step" />
-        <button className="btn btn-ink" onClick={() => setStep(Math.min(total - 1, step + 1))} disabled={step >= total - 1}>Step →</button>
-        {diverge >= 0 ? (
-          <button className="btn btn-head" onClick={() => setStep(diverge)}>Jump to where they split (step {diverge + 1})</button>
-        ) : (
-          <span className="same-note">These two machines behave identically on this program.</span>
-        )}
-        <span className="step-count">step {step + 1} of {total}</span>
       </div>
-
-      {diverge >= 0 && step >= diverge && (
-        <div className="split-banner">
-          {step === diverge ? 'This is the step where the two machines first disagree.' : `They split at step ${diverge + 1}.`}{' '}
-          {sameOut ? 'Their final output happens to match, so a print question would not catch this.' : 'From here the output differs.'}
-        </div>
-      )}
-
+      {editing && <textarea className="codebox big" rows={Math.max(6, code.split('\n').length + 1)} value={code} spellCheck={false} onChange={(e) => setCode(e.target.value)} aria-label="Program" />}
+      <div className="rp-bar">
+        <button className="round" onClick={() => at(step - 1)} disabled={step === 0} aria-label="Step back"><Icon n="prev" /></button>
+        <input type="range" min={0} max={Math.max(0, total - 1)} value={step} onChange={(e) => setStep(Number(e.target.value))} aria-label="Step" aria-valuetext={`Step ${step + 1} of ${total}`} />
+        <button className="round" onClick={() => at(step + 1)} disabled={step >= total - 1} aria-label="Step forward"><Icon n="next" /></button>
+        <span className="rp-count">Step {step + 1} of {total}</span>
+        {diverge >= 0 ? <button className="btn main" onClick={() => setStep(diverge)}>Go to where they split</button> : <span>These two never disagree on this program.</span>}
+      </div>
+      <p className={`rp-say ${diverge >= 0 && step >= diverge ? 'on' : ''}`} role="status">{diverge >= 0 && step >= diverge
+        ? <>{step === diverge ? 'Here. This is the first step where they disagree.' : `They split at step ${diverge + 1}.`} {sameOut ? 'They still print the same thing in the end, so a “what does it print” question would miss it.' : 'From here on they print different things.'}</>
+        : 'So far they agree.'}</p>
       <div className="machines">
         <Machine label="Python" tone="py" code={code} snap={sp} letters={lp} done={step >= py.trace.length - 1} error={py.error} timedOut={py.timedOut} other={sh} otherLetters={lh} split={diverge >= 0 && step >= diverge} />
-        <Machine label={`In your head: ${names || 'plain Python'}`} tone="head" code={code} snap={sh} letters={lh} done={step >= head.trace.length - 1} error={head.error} timedOut={head.timedOut} other={sp} otherLetters={lp} split={diverge >= 0 && step >= diverge} />
+        <Machine label={names ? 'With the wrong rule' : 'Python again'} tone="head" code={code} snap={sh} letters={lh} done={step >= head.trace.length - 1} error={head.error} timedOut={head.timedOut} other={sp} otherLetters={lp} split={diverge >= 0 && step >= diverge} />
       </div>
-
-      {machine.length > 0 && (
-        <section className="why">
-          {machine.map((id) => (
-            <div key={id} className="belief-pair wide">
-              <p><span className="bp-k head">The wrong rule</span>{MIS_BY_ID[id].belief}</p>
-              <p><span className="bp-k py">The real rule</span>{MIS_BY_ID[id].truth}</p>
-              <p className="src">Documented in {MIS_BY_ID[id].source}.</p>
-            </div>
-          ))}
-        </section>
-      )}
+      {machine.length > 0 && <section className="rp-why">{machine.map((id) => <dl key={id} className="rule-pair"><dt>The wrong rule</dt><dd className="think">{MIS_BY_ID[id].belief}</dd><dt>Python</dt><dd>{MIS_BY_ID[id].truth}</dd><dt>Source</dt><dd>{MIS_BY_ID[id].source}</dd></dl>)}</section>}
     </div>
   )
 }
 
 function Machine(props: { label: string; tone: 'py' | 'head'; code: string; snap?: Snapshot; letters: Map<number, string>; done: boolean; error: string | null; timedOut: boolean; other?: Snapshot; otherLetters: Map<number, string>; split: boolean }) {
   const { label, tone, code, snap, letters, done, error, timedOut } = props
-  if (!snap) return <div className={`machine mach-${tone}`}><div className="m-head">{label}</div><p className="m-empty">{error ?? 'Nothing to run.'}</p></div>
+  if (!snap) return <div className={`machine sheet mach-${tone}`}><div className="m-head">{label}</div><p className="m-empty">{error ?? 'Nothing to run.'}</p></div>
   const show = (v: SnapVal): React.ReactNode => {
     if (v.t === 'prim') return <span className="v-prim">{v.text}</span>
     if (v.t === 'link') return <span className="v-link" title="still tied to the expression">= {v.expr} <span className="v-now">(now {v.text})</span></span>
@@ -148,10 +109,10 @@ function Machine(props: { label: string; tone: 'py' | 'head'; code: string; snap
   }
   const mine = (v: SnapVal): string => v.t === 'ref' ? `[${(snap.heap.find((h) => h.id === v.id)?.items ?? []).map(mine).join(',')}]` : v.text
   return (
-    <div className={`machine mach-${tone}`}>
-      <div className="m-head"><span className="m-dot" />{label}</div>
-      <Code code={code} active={snap.line > 0 ? snap.line : undefined} tone={tone} compact />
-      <div className="m-state">{snap.line > 0 ? `about to run line ${snap.line}` : done ? 'finished' : ''}</div>
+    <div className={`machine sheet mach-${tone}`}>
+      <div className="m-head">{label}</div>
+      <Code code={code} active={snap.line > 0 ? snap.line : undefined} compact />
+      <div className="m-state">{snap.line > 0 ? `Next: line ${snap.line}` : done ? 'Finished' : ''}</div>
       <div className="m-cols">
         <div className="mem">
           <div className="mem-k">Variables</div>
@@ -177,7 +138,7 @@ function Machine(props: { label: string; tone: 'py' | 'head'; code: string; snap
         </div>
         <div className="outpane">
           <div className="mem-k">Printed so far</div>
-          <pre className={`out out-${tone}`}>{snap.out.join('\n') || ' '}</pre>
+          <pre className={tone === 'py' ? 'redpen' : 'wrote hand-a'}>{snap.out.join('\n') || ' '}</pre>
           {done && error && <div className="m-err">{error}</div>}
           {done && timedOut && <div className="m-err">never finishes</div>}
         </div>

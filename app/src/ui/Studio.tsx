@@ -5,7 +5,7 @@ import { run } from '../engine/interp'
 import { printed } from '../engine/session'
 import { ITEMS, type Item } from '../engine/items'
 import { setData, uid, useData } from '../store'
-import { Code } from './Code'
+import { plural } from './kit'
 import { go, type ReplayTarget } from '../App'
 
 const SAMPLE = `def add_item(cart, item):
@@ -51,14 +51,16 @@ export function Studio({ editId, openReplay }: { editId?: string; openReplay: (t
     return explainers(itemTable({ id: 'draft', title: 'draft', code }), answer.split('\n'))
   }, [answer, code, a.syntax])
   const best = expl.length ? expl[0].distance : 0
-  const top = expl.filter((e) => e.distance === best).slice(0, 6)
+  const close = expl.filter((e) => e.distance === best)
+  // a pair adds nothing when one of its rules already gives the same answer
+  const top = close.filter((e) => !close.some((o) => o.machine.length < e.machine.length && o.machine.every((id) => e.machine.includes(id)))).slice(0, 6)
 
   const checks = [
-    { ok: !a.syntax, text: a.syntax ? `Doesn't parse: ${a.syntax}` : 'Parses as Python (the subset intro courses use)', block: true },
-    { ok: !a.timedOut, text: a.timedOut ? 'Never finishes under real Python' : 'Finishes', block: true },
-    { ok: !a.pyError, text: a.pyError ? `Python itself raises ${a.pyError.split(':')[0]}; fine if that's the point, but most questions shouldn't crash` : 'Runs without an error', block: false },
-    { ok: a.caught > 0, text: a.caught > 0 ? `Catches ${a.caught} of ${MISCONCEPTIONS.length} beliefs` : 'Catches no beliefs: every wrong machine prints the same thing as Python', block: true },
-    { ok: shared.length === 0, text: shared.length ? `${shared.length} wrong answer${shared.length > 1 ? 's are' : ' is'} shared by two or more beliefs; the engine will need other questions to separate them` : 'Every wrong answer points to one belief', block: false },
+    { ok: !a.syntax, text: a.syntax ? `Can’t read it: ${a.syntax}` : 'Reads as Python', block: true },
+    { ok: !a.timedOut, text: a.timedOut ? 'It never finishes' : 'It finishes', block: true },
+    { ok: !a.pyError, text: a.pyError ? `It crashes with ${a.pyError.split(':')[0]}. Fine, if that is the point` : 'It runs without an error', block: false },
+    { ok: a.caught > 0, text: a.caught > 0 ? `It can catch ${plural(a.caught, 'wrong rule')}` : 'It catches nothing: every wrong rule prints the same as Python', block: true },
+    { ok: shared.length === 0, text: shared.length ? `${plural(shared.length, 'wrong answer')} could come from more than one rule, so students will get other questions to tell them apart` : 'Every wrong answer points to one rule', block: false },
   ]
   const canSave = title.trim() && checks.every((c) => c.ok || !c.block)
 
@@ -80,104 +82,33 @@ export function Studio({ editId, openReplay }: { editId?: string; openReplay: (t
     go('/studio')
   }
 
+  const hidden = a.groups.find((g) => g.isPython)?.ids ?? []
   return (
     <div className="studio">
-      <h1 className="display">Write a question. See what it can catch.</h1>
-      <p className="lede">
-        Type a short program. As you type, it runs on every wrong machine and the answers students would give get grouped. A belief
-        that prints the same thing as Python is invisible to this question; two beliefs that print the same wrong answer can't be
-        told apart by it. Save it and add it to any class.
-      </p>
-      <div className="studio-grid">
-        <aside className="lib">
-          <div className="lib-head">
-            <h2 className="side-title">Your questions</h2>
-            <a className="btn btn-ghost sm" href="#/studio">New</a>
+      <div className="page-top"><h1 className="h1">{existing ? 'Edit your question' : 'Write a question'}</h1><p className="lead">Type a short program. You’ll see at once what students with each wrong rule would write.</p></div>
+      <div className="st-grid">
+        <section className="sheet st-write">
+          <div className="st-pick">
+            {data.questions.length > 0 && <label className="field">Your questions<select value={existing?.id ?? ''} onChange={(e) => go(e.target.value ? `/studio/${e.target.value}` : '/studio')}><option value="">New question</option>{data.questions.map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}</select></label>}
+            {!existing && <label className="field">Start from<select value="" onChange={(e) => { const it = ITEMS.find((i) => i.id === e.target.value); if (it) { setTitle(it.title + ' (my version)'); setCode(it.code) } }}><option value="">a built-in question…</option>{ITEMS.map((i) => <option key={i.id} value={i.id}>{i.title}</option>)}</select></label>}
           </div>
-          {data.questions.length === 0 && <p className="fine">None yet. Saved questions show up here.</p>}
-          <ul className="lib-list">
-            {data.questions.map((q) => (
-              <li key={q.id}><a href={`#/studio/${q.id}`} className={q.id === editId ? 'is-on' : ''}>{q.title}</a></li>
-            ))}
-          </ul>
-          {!existing && (<>
-          <label className="answer-label" htmlFor="frombank">Start from a built-in question</label>
-          <select id="frombank" className="input" value="" onChange={(e) => { const it = ITEMS.find((i) => i.id === e.target.value); if (it) { setTitle(it.title + ' (my version)'); setCode(it.code) } }}>
-            <option value="">Choose…</option>
-            {ITEMS.map((i) => <option key={i.id} value={i.id}>{i.title}</option>)}
-          </select>
-          </>)}
-        </aside>
-        <div>
-          <label className="answer-label" htmlFor="qtitle">Title</label>
-          <input id="qtitle" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Shopping cart" maxLength={60} />
-          <label className="answer-label" htmlFor="acode">Program</label>
-          <textarea id="acode" className="answer code-edit" rows={Math.max(9, code.split('\n').length + 1)} value={code} spellCheck={false} autoCapitalize="off" onChange={(e) => { setCode(e.target.value); setSaved('') }} />
-          <ul className="checks">
-            {checks.map((c) => <li key={c.text} className={c.ok ? 'ok' : c.block ? 'bad' : 'warn'}>{c.text}</li>)}
-          </ul>
-          <div className="qactions">
-            <button className="btn btn-ink" onClick={save} disabled={!canSave}>{existing ? 'Save changes' : 'Save question'}</button>
-            {!title.trim() && <span className="fine">Give it a title to save.</span>}
-            {saved && <span className="ok-note" role="status">{saved} <a href="#/teach">Add it to a class →</a></span>}
-            {existing && <button className="btn btn-ghost right danger" onClick={remove}>Delete</button>}
-          </div>
-          <div className="audit-stats">
-            <div className="stat"><span className="stat-n">{a.caught}<small>/{MISCONCEPTIONS.length}</small></span><span className="stat-k">beliefs it can catch</span></div>
-            <div className="stat"><span className="stat-n">{Math.max(0, a.groups.length - 1)}</span><span className="stat-k">distinct wrong answers</span></div>
-            <div className="stat"><span className="stat-n">{shared.length}</span><span className="stat-k">answers shared by 2+ beliefs</span></div>
-          </div>
-          <label className="answer-label" htmlFor="aans">Try a student's answer</label>
-          <textarea id="aans" className="answer" rows={2} value={answer} spellCheck={false} onChange={(e) => setAnswer(e.target.value)} />
-          <div className="explain">
-            {top.length === 0 ? null : top[0].machine.length === 0 && best === 0 ? <p>That is exactly what Python prints.</p> : (
-              <>
-                <p>{best === 0 ? 'Printed exactly by:' : `Nothing prints this exactly. Closest (${best} line${best > 1 ? 's' : ''} off):`}</p>
-                <ul>
-                  {top.map((e) => (
-                    <li key={e.machine.join()}>
-                      {e.machine.length ? e.machine.map((id) => MIS_BY_ID[id].short).join(' + ') : 'Python itself (a slip?)'}
-                      {e.machine.length > 0 && <button className="link" onClick={() => openReplay({ code, machine: e.machine, answer })}>replay</button>}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        </div>
-        <div className="groups">
-          <h2 className="side-title">What this question can see{!a.syntax && `: ${a.caught} of ${MISCONCEPTIONS.length} rules`}</h2>
-          {!a.syntax && (
-            <ul className="catch20" aria-label={`${a.caught} of ${MISCONCEPTIONS.length} beliefs change the output`}>
-              {[...MISCONCEPTIONS].sort((x, y) => Number(a.groups.find((g) => g.isPython)?.ids.includes(x.id)) - Number(a.groups.find((g) => g.isPython)?.ids.includes(y.id))).map((m) => {
-                const hidden = a.groups.find((g) => g.isPython)?.ids.includes(m.id)
-                return <li key={m.id} className={hidden ? 'hid' : 'on'} title={m.belief}><i aria-hidden="true" />{m.short}<span className="sr-only">{hidden ? ' (invisible here)' : ' (caught)'}</span></li>
-              })}
-            </ul>
-          )}
-          <h2 className="side-title">Answers students would give</h2>
-          {a.syntax && <p className="m-err">Fix the syntax error to see the answers.</p>}
-          {a.groups.map((g) => (
-            <div className={`group ${g.isPython ? 'g-py' : 'g-head'}`} key={g.key}>
-              <pre className={`out ${g.isPython ? 'out-py' : 'out-head'}`}>{g.out || '(prints nothing)'}</pre>
-              {g.isPython ? (
-                g.ids.length === 0 ? <p className="g-k">What Python prints. Every belief changes this output.</p> : (
-                  <details className="g-hidden">
-                    <summary className="g-k">What Python prints. {g.ids.length} belief{g.ids.length > 1 ? 's' : ''} print the same thing, so this question can't see them.</summary>
-                    <div className="g-ids">{g.ids.map((id) => <button key={id} className="chip chip-quiet" onClick={() => openReplay({ code, machine: [id] })} title={MIS_BY_ID[id].belief}>{MIS_BY_ID[id].short}</button>)}</div>
-                  </details>
-                )
-              ) : (
-                <div className="g-ids">
-                  <span className="g-k">{g.ids.length > 1 ? 'Shared by:' : 'Only:'}</span>
-                  {g.ids.map((id) => <button key={id} className="chip chip-head" onClick={() => openReplay({ code, machine: [id] })} title={MIS_BY_ID[id].belief}>{MIS_BY_ID[id].short}</button>)}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+          <label className="field" htmlFor="qtitle">Title<input id="qtitle" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Shopping cart" maxLength={60} /></label>
+          <label className="field" htmlFor="acode">Program<textarea id="acode" className="codebox big" rows={Math.max(8, code.split('\n').length + 1)} value={code} spellCheck={false} autoCapitalize="off" onChange={(e) => { setCode(e.target.value); setSaved('') }} /></label>
+          <ul className="checks">{checks.map((c) => <li key={c.text} className={c.ok ? 'ok' : c.block ? 'bad' : 'note'}><span aria-hidden="true">{c.ok ? '✓' : c.block ? '✗' : '!'}</span>{c.text}</li>)}</ul>
+          <div className="row"><button className="btn main" onClick={save} disabled={!canSave}>{existing ? 'Save changes' : 'Save question'}</button>{existing && <button className="btn quiet" onClick={remove}>Delete</button>}{!title.trim() && <span className="fine">Give it a title to save it.</span>}{saved && <span className="ok" role="status">{saved} <a href="#/teach">Add it to a class</a></span>}</div>
+        </section>
+        <section className="st-see">
+          <h2 className="h2">{a.syntax ? 'Fix the program to see what it catches' : `It can catch ${a.caught} of ${MISCONCEPTIONS.length} wrong rules`}</h2>
+          <div className="st-answers">{a.groups.map((g) => (
+            <article className={`answer ${g.isPython ? 'is-py' : ''}`} key={g.key}>
+              <pre className={g.isPython ? 'redpen' : 'wrote hand-a'}>{g.out || '(prints nothing)'}</pre>
+              {g.isPython ? <p><b>Right answer.</b> {hidden.length > 0 && `${hidden.length} rules also give this, so this question can’t see them.`}</p>
+                : <ul>{g.ids.map((id) => <li key={id}><button className="link" onClick={() => openReplay({ code, machine: [id] })} title={MIS_BY_ID[id].belief}>{MIS_BY_ID[id].short}</button></li>)}</ul>}
+            </article>))}</div>
+          <div className="st-try"><label className="field" htmlFor="aans">Try a student’s answer<textarea id="aans" className="write hand-a" rows={2} value={answer} spellCheck={false} onChange={(e) => setAnswer(e.target.value)} /></label>
+            <div aria-live="polite">{top.length === 0 ? null : top[0].machine.length === 0 && best === 0 ? <p>That is exactly what Python prints.</p> : <><p>{best === 0 ? 'This is exactly what you would write if you thought:' : `Nothing gives exactly this. The closest, ${best} line${best > 1 ? 's' : ''} off:`}</p><ul>{top.map((e) => <li key={e.machine.join()}>{e.machine.length ? e.machine.map((id) => MIS_BY_ID[id].short).join(' + ') : 'Python itself. Maybe a slip.'}</li>)}</ul></>}</div></div>
+        </section>
       </div>
-      <details className="preview-q"><summary>Preview as students see it</summary><Code code={code} /></details>
     </div>
   )
 }

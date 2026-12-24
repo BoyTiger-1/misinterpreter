@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Icon } from './kit'
 import { download, getData, replaceAll, useData, type Data } from '../store'
 
 export function DataPage() {
@@ -24,29 +25,26 @@ export function DataPage() {
 
   return (
     <div className="datapage">
-      <h1 className="display">Everything lives in this browser.</h1>
-      <p className="lede">
-        Misinterpreter has no server and no accounts. Classes, results, your questions and saved sessions are kept in this browser's
-        local storage. Clearing your browser data deletes them, so download a backup now and then, and use it to move to another computer.
-      </p>
-      <div className="tiles">
-        <div className="stat"><span className="stat-n">{data.classes.length}</span><span className="stat-k">classes</span></div>
-        <div className="stat"><span className="stat-n">{results}</span><span className="stat-k">student results</span></div>
-        <div className="stat"><span className="stat-n">{data.questions.length}</span><span className="stat-k">questions you wrote</span></div>
-        <div className="stat"><span className="stat-n">{(size / 1024).toFixed(1)}<small> KB</small></span><span className="stat-k">used, of roughly 5 MB available</span></div>
-      </div>
-      <div className="qactions">
-        <button className="btn btn-ink" onClick={() => download(`misinterpreter-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(getData(), null, 1))}>Download a backup</button>
-        <label className="btn btn-ghost file-btn">Restore from a backup<input ref={file} type="file" accept=".json,application/json" onChange={(e) => restore(e.target.files?.[0])} /></label>
-        <button className="btn btn-ghost danger right" onClick={() => { if (confirm('Delete all classes, results, questions and sessions from this browser?')) { replaceAll({ v: 1, classes: [], questions: [], sessions: [], onboarded: false }); setMsg('Everything was deleted.') } }}>Delete everything</button>
+      <div className="page-top"><h1 className="h1">Student work never leaves this computer.</h1><p className="lead">There is no server and there are no accounts. Everything is kept in this browser, so clearing the browser deletes it.</p></div>
+      <div className="data-grid">
+        <section className="sheet">
+          <h2 className="h2">Kept here now</h2>
+          <ul className="tally"><li><b>{data.classes.length}</b>{data.classes.length === 1 ? 'class' : 'classes'}</li><li><b>{results}</b>{results === 1 ? 'student result' : 'student results'}</li><li><b>{data.questions.length}</b>of your questions</li><li><b>{data.sessions.length}</b>practice {data.sessions.length === 1 ? 'session' : 'sessions'}</li></ul>
+          <p className="fine">{(size / 1024).toFixed(1)} KB used, of roughly 5 MB most browsers allow.</p>
+        </section>
+        <section className="sheet">
+          <h2 className="h2">Back it up or move it</h2>
+          <p>One file holds everything, including student names. Keep it somewhere your school allows.</p>
+          <button className="btn main" onClick={() => download(`misinterpreter-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(getData(), null, 1))}><Icon n="down" />Save a backup</button>
+          <label className="btn file">Open a backup<input ref={file} type="file" accept=".json,application/json" onChange={(e) => restore(e.target.files?.[0])} /></label>
+        </section>
+        <section className="sheet">
+          <h2 className="h2">What a student sends you</h2>
+          <p>Only their code or file: the name they typed, which questions they saw and what they wrote. Nothing is sent until they send it.</p>
+          <button className="btn quiet" onClick={() => { if (confirm('Delete every class, result, question and session from this browser? This cannot be undone.')) { replaceAll({ v: 1, classes: [], questions: [], sessions: [], onboarded: false }); setMsg('Everything was deleted.') } }}>Delete everything</button>
+        </section>
       </div>
       {msg && <p className="toast" role="status">{msg}</p>}
-      <h2 className="section-title mt2">Privacy</h2>
-      <p className="lede">
-        A student's answers leave their browser only when they copy their result code or download their result file and hand it to
-        you. The code holds their name, the question ids and what they typed. Nothing else is collected, and the app makes no network
-        requests after it loads.
-      </p>
     </div>
   )
 }
