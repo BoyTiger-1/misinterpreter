@@ -105,7 +105,7 @@ export function Tomorrow({ classId, openReplay }: { classId: string; openReplay:
                 {s.key === 'predict' && <><p>On the board. Everyone predicts first.</p><Code code={L.example.code} compact /></>}
                 {s.key === 'run' && <p>Python prints <code>{out.py.replace(/\n/g, ' / ')}</code>. Some will say <code>{out.wrong.replace(/\n/g, ' / ')}</code>. {line ? `They part ways at line ${line}.` : ''}</p>}
                 {s.key === 'pairs' && <><p>{L.pairs ? `Question: ${L.pairs.title}, on the practice sheet.` : 'Explain the program on the board to each other, line by line.'}</p><p>{pairs.map((p) => `${p.holder} with ${p.partner ?? 'you'}`).join('; ')}</p></>}
-                {s.key === 'exit' && <p>{L.exit!.title}: Python prints <code>{printed(L.exit!.code).replace(/\n/g, ' / ')}</code>. A student still using the rule writes <code>{printed(L.exit!.code, [m.id]).replace(/\n/g, ' / ')}</code>.</p>}
+                {s.key === 'exit' && <p>“{L.exit!.title}” Python prints <code>{printed(L.exit!.code).replace(/\n/g, ' / ')}</code>. A student still using the rule writes <code>{printed(L.exit!.code, [m.id]).replace(/\n/g, ' / ')}</code>.</p>}
               </section>))}
             {plan.notes && <section><h2>Notes</h2><p style={{ whiteSpace: 'pre-wrap' }}>{plan.notes}</p></section>}
           </article>

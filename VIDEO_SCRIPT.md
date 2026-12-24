@@ -4,7 +4,7 @@ Setup: open https://boytiger-1.github.io/misinterpreter/ in a clean browser wind
 
 | Time | Screen | Say |
 |---|---|---|
-| 0:00-0:15 | The pile. Don't touch it yet. | "This is one class's homework. 287 answers. A teacher could mark every one right or wrong, and still not know what to teach tomorrow." |
+| 0:00-0:15 | The pile. Don't touch it yet. | "Say this is your class. 287 answers. A teacher could mark every one right or wrong, and still not know what to teach tomorrow." |
 | 0:15-0:35 | Push the pile. Let the paper land. | "So don't mark it. Sort it. Right answers go in one stack. Every wrong answer goes with the wrong rule that explains it. These students are made up, and the page says so. The sorting is real." |
 | 0:35-0:55 | The top stack's panel. Click one more stack, then go back. | "Four students think assigning a list makes a copy. Here's what they believe, what Python does, and the answers that show it." |
 | 0:55-1:20 | **Teach this tomorrow**. Scroll the lesson. | "One press makes a lesson. A program to predict, the line where it goes wrong, who should sit together, and an exit slip." |

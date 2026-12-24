@@ -50,7 +50,7 @@ Diagnosis is exact Bayesian inference over 211 hypotheses: no belief, any single
 
 A session is stored as its list of answers. The result code a student sends is that list compressed (deflate plus base64url), and the teacher's dashboard replays it through the same engine, so both sides always see the same diagnosis without a server in between. Classes, saved questions and sessions live in localStorage, with a backup file for moving between machines.
 
-The desk is a three.js scene. Every sheet on it is one real answer from the class, drawn with the program and the handwriting-style answer, and it lands in the stack the engine chose. If 3D isn't available, the same stacks appear as plain buttons, and with reduced motion the pile sorts at once.
+The desk is a three.js scene. Every sheet on it is one answer from the class, drawn with the program and the handwriting-style answer, and it lands in the stack the engine chose. If 3D isn't available, the same stacks appear as plain buttons, and with reduced motion the pile sorts at once.
 
 100 unit tests check the interpreter against CPython, that every rule can be detected, the diagnosis of sample students, the result codes and the lesson plans. A 29-step browser test then does the whole job as a teacher and as a student on a phone, on paper too, plus keyboard only, no 3D and running from a sub-folder.
 

@@ -8,7 +8,7 @@
   --out: cubic-bezier(.19, 1, .22, 1);
   --rules: repeating-linear-gradient(#0000 0 33px, #c9dcf5 33px 34px);
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; font-variant-ligatures: none; }
 html { background: var(--orange); -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); font: 400 17px/1.45 var(--body); }
 h1, h2, h3, p, ul, ol, dl, dd, figure, pre, fieldset { margin: 0; padding: 0; border: 0; }

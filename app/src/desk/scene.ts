@@ -46,7 +46,7 @@ function drawSheet(g: CanvasRenderingContext2D, x: number, y: number, w: number,
   g.fillStyle = INK
   const lines = s.code.split('\n')
   const fs = Math.min(8, 58 / 1.36 / lines.length, 82 / 0.6 / Math.max(...lines.map((l) => l.length)))
-  g.font = `600 ${fs * u}px "JetBrains Mono", monospace`
+  g.letterSpacing = '0.01px'; g.font = `600 ${fs * u}px "JetBrains Mono", monospace`
   lines.forEach((l, i) => g.fillText(l, 15 * u, (36 + i * fs * 1.36) * u))
   const top = Math.min(98, 36 + lines.length * fs * 1.36 + 9)
   g.fillStyle = BLUE
