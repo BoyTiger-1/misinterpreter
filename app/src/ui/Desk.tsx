@@ -40,7 +40,7 @@ export function Desk({ pile, students, words, sorted, onSorted, selected, onSele
     let dead = false
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     const place = (hs: { key: string; x: number; y: number; w: number }[], p: { x: number; y: number; w: number; h: number }) => {
-      for (const h of hs) { const el = labels.current.get(h.key); if (el) { el.style.transform = `translate(${h.x}px, ${h.y}px) translate(-50%, -100%)`; el.style.width = `${h.w * 1.24}px`; el.style.visibility = h.x - h.w * 0.62 < -4 ? 'hidden' : '' } }
+      for (const h of hs) { const el = labels.current.get(h.key); if (el) { el.style.transform = `translate(${h.x}px, ${h.y}px) translate(-50%, -100%)`; el.style.width = `${h.w * 1.24}px`; el.classList.toggle('slim', h.w * 1.24 < 145); el.style.visibility = h.x - h.w * 0.62 < -4 ? 'hidden' : '' } }
       const b = pileBtn.current
       if (b) { b.style.transform = `translate(${p.x}px, ${p.y}px)`; b.style.width = `${p.w}px`; b.style.height = `${p.h}px` }
     }

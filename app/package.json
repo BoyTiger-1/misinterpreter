@@ -9,6 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run tests",
+    "flow": "node e2e/flow.mjs",
+    "pages": "node e2e/pages.mjs",
     "eval": "EVAL_N=400 vitest run eval/run-eval",
     "coverage-table": "vitest run eval/coverage"
   },

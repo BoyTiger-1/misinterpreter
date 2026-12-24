@@ -14,7 +14,7 @@ const pc = (x: number) => `${Math.round(x * 100)}%`
 function LineChart({ title, metric, note }: { title: string; metric: keyof Pt; note: string }) {
   const [hover, setHover] = useState<number | null>(null)
   const [table, setTable] = useState(false)
-  const W = 520, H = 260, L = 44, R = 86, T = 16, B = 40
+  const W = innerWidth < 600 ? 330 : 520, H = 260, L = 44, R = W < 400 ? 70 : 86, T = 16, B = 40
   const ks = D.adaptive.map((p) => p.k)
   const x = (k: number) => L + ((k - 1) / (ks.length - 1)) * (W - L - R)
   const y = (v: number) => T + (1 - v) * (H - T - B)

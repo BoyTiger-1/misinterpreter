@@ -54,7 +54,7 @@ export function SlipCard({ slip, href, showName = true, you }: { slip: Slip; hre
 // A pile of paper with one sheet for each thing counted.
 export function Pile({ n, big }: { n: number; big?: boolean }) {
   const k = Math.min(60, n)
-  return <span className={`pile3 ${big ? 'big' : ''}`} style={{ '--h': `${66 + k * 5}px` } as React.CSSProperties} role="img" aria-label={`A pile of ${n}`}><span>{Array.from({ length: k }, (_, i) => <i key={i} style={{ transform: `translateZ(${i * 6}px) rotate(${((i * 37) % 9) - 4}deg)` }} />)}</span></span>
+  return <span className={`pile3 ${big ? 'big' : ''}`} style={{ '--h': `${66 + k * (big ? 2.8 : 5)}px` } as React.CSSProperties} role="img" aria-label={`A pile of ${n}`}><span>{Array.from({ length: k }, (_, i) => <i key={i} style={{ transform: `translateZ(${i * (big ? 3.2 : 6)}px) rotate(${((i * 37) % 9) - 4}deg)` }} />)}</span></span>
 }
 
 const P: Record<string, ReactNode> = {

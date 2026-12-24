@@ -264,8 +264,17 @@ export async function createDesk(canvas: HTMLCanvasElement, data: DeskData, plac
     clips.forEach((c, i) => c.position.set((tall ? 9 : -4.35) + i * 0.34, 0, -0.55 + (i % 2) * 0.28))
     front.forEach((o, i) => (o.position.z = (i ? -3.97 : -3.95) + (tall ? 5 : 0)))
     plate.position.set(0, 0, 3.3); plate.visible = !tall && plateOn
+    // once sorted, the words sit just behind the tallest label
+    wordsZ = -2.15
+    if (!tall) {
+      const keepP = p, keepF = focus; p = 1; focus = 0; aim()
+      const top = Math.min(...heads.map((h) => toScreen(h.x, h.y, h.z).y)) - 102
+      while (wordsZ > -4 && toScreen(0, 0, wordsZ).y > top) wordsZ -= 0.05
+      p = keepP; focus = keepF; aim()
+    }
     paint()
   }
+  let wordsZ = -2.15
   // The painted words lie on the desk, stretched away from the viewer so they read as normal type.
   let wordsShown: string[] = []
   function paint() {
@@ -279,7 +288,7 @@ export async function createDesk(canvas: HTMLCanvasElement, data: DeskData, plac
     wordPlane.visible = want.length > 0
     const ww = tall ? 3.9 : done ? 8.6 : 9.6, deep = ww * (wc.height / wc.width) * 1.16
     wordPlane.scale.set(ww, deep, 1)
-    wordPlane.position.z = (tall ? -2.55 : done ? -2.15 : -2.12) - deep / 2
+    wordPlane.position.z = (tall ? -2.55 : done ? wordsZ : -2.12) - deep / 2
   }
 
   // ---------- drawing ----------

@@ -11,7 +11,7 @@ const check = () => {
   if (document.documentElement.scrollWidth > innerWidth) bad.push(`sideways scroll ${document.documentElement.scrollWidth - innerWidth}px`)
   const boxes = []
   const shown = (el) => { for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0 || e.classList.contains('sr-only') || e.classList.contains('print-only')) return false } return true }
-  const walk = document.createTreeWalker(document.querySelector('.shell'), NodeFilter.SHOW_TEXT)
+  const walk = document.createTreeWalker(document.querySelector('dialog[open]') || document.querySelector('.shell'), NodeFilter.SHOW_TEXT)
   while (walk.nextNode()) {
     const n = walk.currentNode; if (!n.textContent.trim()) continue
     const el = n.parentElement; if (!shown(el) || el.closest('details:not([open])') && !el.closest('summary') || el.closest('option, .print-only, .grid-scroll, .ledger, .ws-scroll')) continue
