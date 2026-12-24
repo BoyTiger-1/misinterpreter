@@ -224,7 +224,7 @@ details > * + * { margin-top: 12px; }
 .mb-col { vertical-align: bottom; padding: 12px 8px 10px !important; min-width: 88px; font-size: 14px !important; line-height: 1.18; font-weight: 700; } .mb-col a { text-decoration: none; } .mb-col a:hover { text-decoration: underline; }
 .mb-cell.hot { color: #fff; font-weight: 700; } .ledger tbody tr { cursor: pointer; } .ledger tfoot td { font-weight: 700; } .ledger .none { text-align: left; padding: 20px 24px; }
 .mb-key { display: flex; gap: 14px; align-items: center; color: var(--ink); } .ramp { width: 140px; height: 16px; flex: none; border: 1px solid var(--ink); }
-.mb-map { display: grid; grid-template-columns: 1fr 460px; gap: 40px; align-items: center; margin-top: 20px; } .mb-map > div { display: grid; gap: 12px; max-width: 44ch; } .cmap { background: #fff; padding: 24px; box-shadow: var(--lift); } .cmap svg { width: 100%; height: auto; display: block; } .cmap figcaption { font-size: 15px; } .cm-label { font: 700 11.5px var(--body); fill: var(--ink); } .cm-label.on { fill: #fff; } .cm-root { font: 700 11px var(--body); fill: var(--red); }
+.mb-map { display: grid; grid-template-columns: 1fr 460px; gap: 40px; align-items: center; margin-top: 20px; } .mb-map > div { display: grid; gap: 12px; max-width: 44ch; } .cmap { background: #fff; padding: 24px; box-shadow: var(--lift); } .cmap svg { width: 100%; height: auto; display: block; } .cmap figcaption { font-size: 15px; } .cm-label { font: 700 15px var(--body); fill: var(--ink); } .cm-label.on { fill: #fff; } .cm-root { font: 700 14px var(--body); fill: var(--red); }
 
 /* tomorrow */
 .tom { display: grid; gap: 34px; }
@@ -310,7 +310,7 @@ details > * + * { margin-top: 12px; }
   .folder { margin: 0 8px; padding: 28px 16px 44px; border-radius: 10px 10px 0 0; } .foot { padding: 20px 24px; } .sheet { padding: 22px 18px; } .lead { font-size: 18px; }
   .stage, .is-home .stage { height: 100svh; min-height: 560px; } .has-panel .stage, .is-home .has-panel .stage { height: 74svh; } .desk-panel, .is-home .desk-panel { position: relative; inset: auto; width: auto; margin: 0 8px 12px; padding: 22px 18px; overflow: visible; animation: none; }
   .stage-foot { left: 16px; right: 16px; bottom: 16px; flex-direction: column; align-items: center; gap: 12px; text-align: center; } .home-say { width: auto; font-size: 16px; } .home-own { justify-items: center; width: auto; text-align: center; font-size: 15px; } .home-own span { display: none; } .stage-go { bottom: 178px; } .home-own .btn { min-height: 44px; } .is-home .plate { display: block; }
-  .stack-label { padding: 7px 8px 8px; } .stack-label b { font-size: 17px; }
+  .stack-label { padding: 7px 8px 8px; } .stack-label b { font-size: 17px; } .stack-label.slim { padding: 6px 4px 7px 6px; } .stack-label.slim b { font-size: 14.5px; letter-spacing: -.045em; } .cmap { padding: 14px 10px; }
   .shelf, .collect-grid, .paper-way, .tom-top, .tom-print, .exam, .fix, .lib, .st-grid, .ev-top, .live, .charts, .mb-map, .machines, .check-more, .method ol { grid-template-columns: minmax(0, 1fr); gap: 26px; } .shelf { padding: 20px 12px 50px; }
   .steps, .board, .data-grid, .how, .ho-qs, .facts { grid-template-columns: 1fr; } .facts { gap: 18px; } .how li { min-height: 0; }
   .drawer-in { grid-template-columns: 1fr; padding: 20px 20px 34px; gap: 22px; max-height: 92svh; overflow-y: auto; } .drawer-close { margin-bottom: -48px; }
